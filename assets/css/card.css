@@ -1,0 +1,87 @@
+/* カード：カードの見た目と状態 */
+  /* カード：属性色の地に金の二重額縁と四隅の飾り。無属性は白大理石 */
+  .card{
+    --attr:#9a93ad;
+    position:relative;text-align:center;color:#fff;width:100%;height:100%;min-height:0;
+    background:linear-gradient(165deg,color-mix(in srgb,var(--attr) 72%,#ffffff),color-mix(in srgb,var(--attr) 92%,#000000) 52%,color-mix(in srgb,var(--attr) 66%,#000000));
+    border:3px solid var(--gold2);
+    box-shadow:inset 0 0 0 2px rgba(90,64,10,.6),inset 0 0 20px rgba(0,0,0,.3),0 3px 9px rgba(90,64,10,.3);
+    padding:5px 4px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:1px;
+    overflow:hidden;
+    user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;
+    transition:transform .15s ease,box-shadow .15s ease,opacity .15s ease;
+    text-shadow:0 1px 2px rgba(0,0,0,.45);
+  }
+  .card[data-attr="light"]{color:#4a3608;text-shadow:0 1px 0 rgba(255,255,255,.4);}
+  .card[data-attr="none"]{color:#3a2c14;text-shadow:none;background:var(--veins),linear-gradient(180deg,#fffdf6,#efe3c6);}
+  .card::after{
+    content:"";position:absolute;inset:4px;border:1px solid rgba(212,175,55,.9);border-radius:inherit;pointer-events:none;
+    background:
+      radial-gradient(circle 3px at 5px 5px,#f6dd8f 98%,transparent),
+      radial-gradient(circle 3px at calc(100% - 5px) 5px,#f6dd8f 98%,transparent),
+      radial-gradient(circle 3px at 5px calc(100% - 5px),#f6dd8f 98%,transparent),
+      radial-gradient(circle 3px at calc(100% - 5px) calc(100% - 5px),#f6dd8f 98%,transparent);
+  }
+  .card[data-attr="none"]::after{border-color:rgba(150,116,40,.65);}
+  .card.weapon{border-radius:3px 20px 3px 20px;}
+  .card.armor{border-radius:5px 5px 22px 22px;}
+  .card.medicine{border-radius:22px;}
+  .card.magic{border-style:double;border-width:6px;border-radius:12px;}
+  .card.exchange{border-style:dashed;border-radius:5px;}
+  .card.avatar{border-style:double;border-width:6px;border-radius:18px;}
+  .card.plus{border-radius:20px 3px 20px 3px;}
+  .card .attr-bg{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-family:"Shippori Mincho",serif;font-weight:800;color:#fff;opacity:.16;
+    font-size:calc(var(--cw,110px)*.52);pointer-events:none;line-height:1;
+  }
+  .card[data-attr="none"] .attr-bg{color:var(--gold-dark);opacity:.14;}
+  .card .meta{position:relative;display:flex;gap:5px;align-items:center;justify-content:center;font-weight:900;line-height:1;font-size:clamp(.62rem,calc(var(--cw,110px)*.098),.82rem);}
+  .card .attr{
+    width:1.62em;height:1.62em;font-size:1.1em;border-radius:50%;flex:none;
+    background:radial-gradient(circle at 35% 30%,#f6dd8f,#c99a2e 65%,#8a6414);
+    color:#43320f;display:inline-flex;align-items:center;justify-content:center;
+    box-shadow:inset 0 0 0 1px rgba(90,64,10,.6);
+  }
+  .card .type{color:#fff3cf;letter-spacing:.1em;text-shadow:0 1px 3px rgba(0,0,0,.55);}
+  .card[data-attr="light"] .type{color:#6d4e08;text-shadow:none;}
+  .card[data-attr="light"] .power-top{color:#8a2d10;}
+  .card[data-attr="light"] .power-top small{color:#6d4e08;}
+  .card[data-attr="none"] .type{color:#6d5626;}
+  .card .cname{
+    position:relative;font-family:"Shippori Mincho",serif;font-weight:800;line-height:1.3;
+    font-size:clamp(.68rem,calc(var(--cw,110px)*.118),1.05rem);
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;
+  }
+  .card .power{position:relative;font-weight:900;line-height:1;min-height:1em;font-size:clamp(.92rem,calc(var(--cw,110px)*.22),1.55rem);}
+  .card .power small{font-size:.52em;font-weight:800;color:#ffe9b0;margin-right:3px;letter-spacing:.08em;}
+  .card .power-top{color:#fff;}
+  .card .power-bottom{
+    color:#fff;min-width:64%;padding:2px 8px 3px;border:1px solid rgba(212,175,55,.85);border-radius:3px;
+    background:linear-gradient(180deg,rgba(0,0,0,.18),rgba(0,0,0,.38));
+  }
+  .card .power-bottom:empty{border-color:transparent;background:none;}
+  .card .power.plus{color:#ffe9b0;}
+  .card[data-attr="none"] .power-top{color:#b03a1a;}
+  .card[data-attr="none"] .power-bottom{color:#31597f;background:linear-gradient(180deg,rgba(255,253,246,.75),rgba(239,227,198,.75));border-color:rgba(150,116,40,.6);}
+  .card[data-attr="none"] .power-bottom:empty{background:none;border-color:transparent;}
+  .card[data-attr="none"] .power.plus{color:#8a5a00;}
+  .card[data-attr="none"] .power small{color:#7a5c1e;}
+  .card .card-effect{
+    position:relative;width:100%;flex:1;min-height:1.25em;font-size:clamp(.5rem,calc(var(--cw,110px)*.068),.7rem);
+    font-weight:700;color:rgba(255,246,220,.95);line-height:1.25;
+    display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;overflow-wrap:anywhere;
+  }
+  .card[data-attr="light"] .card-effect{color:#5c430c;}
+  /* 上／下の数字がないカードは、名前が上に寄りすぎないよう少し下げる */
+  .card:has(.power-top:empty) .meta{margin-top:16%;}
+  .card .buffplus{font-size:.55em;color:#ffe9b0;margin-left:2px;}
+  .card[data-attr="none"] .card-effect{color:#6d5626;}
+  .card.selected{outline:3px solid var(--gold-dark);outline-offset:1px;transform:translateY(-4px);box-shadow:0 12px 24px rgba(90,64,10,.45),0 0 0 5px rgba(212,175,55,.35);}
+  .field .field-card.selected{transform:translateY(-50%);}
+    .card.eligible{outline:3px solid #3e8e4f;outline-offset:1px;}
+  .card.selected.eligible{outline:3px solid var(--gold-dark);box-shadow:0 12px 24px rgba(90,64,10,.45),0 0 0 5px rgba(212,175,55,.4);}
+  .card.ineligible{opacity:.55;filter:grayscale(.45);}
+  .hand.dim .card{filter:saturate(.7);cursor:default;}
+  .card.just-drawn{animation:drawnGlow 1.45s ease-out;}
+  @keyframes drawnGlow{0%{box-shadow:0 0 0 4px rgba(212,175,55,.95),0 0 22px rgba(212,175,55,.9);}100%{box-shadow:inset 0 0 0 2px rgba(90,64,10,.6),inset 0 0 20px rgba(0,0,0,.3),0 3px 9px rgba(90,64,10,.3);}}

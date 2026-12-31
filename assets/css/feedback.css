@@ -1,0 +1,22 @@
+/* フィードバック：ツールチップとトースト */
+  /* 長押し中だけ出るLP＋効果：暗い大理石の銘板 */
+  .tooltip{
+    position:fixed;z-index:60;left:50%;top:0;transform:translate(-50%,-100%);
+    background:linear-gradient(180deg,rgba(20,25,34,.25),rgba(8,11,16,.5)),var(--marble-dark) center/520px auto;
+    color:#f2e7c8;border:1px solid rgba(212,175,55,.9);border-radius:3px;
+    padding:7px 12px;font-size:.86rem;font-weight:700;text-align:center;pointer-events:none;
+    max-width:min(80vw,330px);box-shadow:0 10px 26px rgba(60,44,8,.45),inset 0 0 0 2px rgba(212,175,55,.3);
+    opacity:0;transition:opacity .12s ease;
+  }
+  .tooltip.show{opacity:1;}
+  .tooltip b{color:var(--gold2);}
+  /* 使えない操作のときだけ短く出る注意 */
+  .toast{
+    position:fixed;z-index:55;left:50%;bottom:27dvh;transform:translate(-50%,8px);
+    background:linear-gradient(180deg,rgba(20,25,34,.25),rgba(8,11,16,.5)),var(--marble-dark) center/520px auto;
+    color:#f2e7c8;border:1px solid rgba(212,175,55,.9);border-radius:3px;
+    padding:6px 16px;font-size:.84rem;font-weight:800;max-width:92vw;text-align:center;pointer-events:none;
+    box-shadow:0 10px 26px rgba(60,44,8,.45),inset 0 0 0 2px rgba(212,175,55,.3);
+    opacity:0;transition:opacity .18s ease,transform .18s ease;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0);}

@@ -1,0 +1,28 @@
+/* レスポンシブ：小さい画面向けの調整 */
+  @media (max-width:520px){
+    .wrap{padding:10px 12px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));gap:4px;}
+    .wrap::before{inset:4px;}
+    .hand-wrap{padding:0;}
+    .hand-laurel{left:-4px;height:min(56%,148px);}
+    .hand-laurel.flip{left:auto;right:-8px;}
+    .iconbtn{width:25px;height:25px;font-size:.85rem;}
+    .topbtns{gap:3px;}
+    .side{min-height:44px;padding:3px 14px;gap:5px;}
+    .stat{font-size:.8rem;} .stat b{font-size:1.22rem;margin-left:6px;}
+    .stats{gap:17px;}
+    .field-total{right:8px;bottom:9px;font-size:.92rem;min-width:min(148px,38vw);padding:9px clamp(18px,5.5vw,30px);}
+    .field-total b{font-size:1.45rem;}
+    .modal{padding:24px 16px 0;}
+    .modal .actions{margin:10px -16px 0;padding:10px 16px 12px;}
+    .modal h2{font-size:1.18rem;margin-bottom:2px;}
+    .modal .lead{font-size:.8rem;margin-bottom:7px;}
+    .rules{font-size:.78rem;line-height:1.48;margin-bottom:8px;}
+    .rules li{margin-bottom:3px;}
+    .deckinfo{display:none;}
+  }
+  @media (max-height:560px){
+    .ornament{height:44px;}
+    .cpu-zone .field,.you-zone .field{height:104px;}
+    .side{min-height:34px;}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important;}}

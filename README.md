@@ -46,8 +46,94 @@ God Fieldライクなカードバトルゲーム。CPU戦のみ。
 
 ## 技術
 
-- 単一のHTMLファイル（index.html）で動作する。GitHub Pagesで公開する。
+- HTML・CSS・JavaScriptに分けた複数ファイルで動作する。GitHub Pagesで公開する。
+- index.htmlは入口だけで、処理と描画は下のファイルに分かれている。
 - 画像アセットは `assets/` 配下。
+
+## プロジェクト構成
+
+```
+parthenon-battle/
+├── index.html              # 入口（110行）。CSSとJavaScriptを読み込むだけ
+├── assets/
+│   ├── css/                # スタイル（8ファイル）
+│   │   ├── base.css        # 基本のスタイル
+│   │   ├── status-bar.css  # ステータスバー（HP/MP/LP）のスタイル
+│   │   ├── field.css       # フィールドのスタイル
+│   │   ├── hand.css        # 手札のスタイル
+│   │   ├── card.css        # カードのスタイル
+│   │   ├── feedback.css    # トーストなどのフィードバックのスタイル
+│   │   ├── modal.css       # モーダルのスタイル
+│   │   └── responsive.css  # レスポンシブ対応
+│   ├── js/
+│   │   ├── core/           # 処理（ゲームのルール・状態・進行）
+│   │   │   ├── constants.js   # 定数（初期HP/MP/LP、手札枚数、属性など）
+│   │   │   ├── deck.js        # デッキとカードデータ（200枚、図鑑No.）
+│   │   │   ├── state.js       # ゲームの状態（HP/MP/LP、手札、場など）
+│   │   │   ├── rules.js       # ルール（属性の相性、攻撃・防御の判定）
+│   │   │   ├── scheduler.js   # 進行の段取り（ターンの流れの制御）
+│   │   │   ├── log.js         # バトルログ
+│   │   │   ├── actions.js     # 行動（カードの使用、攻撃・防御の実行）
+│   │   │   ├── defense.js     # 防御の処理
+│   │   │   ├── turn.js        # ターンの流れ
+│   │   │   ├── cpu.js         # CPUのAI
+│   │   │   ├── exchange.js    # 交換カードの処理（変換・授与・奉納・盗む・贈る）
+│   │   │   └── game-over.js   # ゲーム終了の処理
+│   │   ├── ui/             # 描画（オブジェクトごと）
+│   │   │   ├── card.js           # カードの描画
+│   │   │   ├── field.js          # フィールドの描画
+│   │   │   ├── hand.js           # 手札の描画
+│   │   │   ├── status-bar.js     # HP/MP/LPの表示
+│   │   │   ├── board.js          # 盤面の描画
+│   │   │   ├── tooltip.js        # ツールチップ（長押しの効果表示）
+│   │   │   ├── toast.js          # トースト通知
+│   │   │   ├── modal.js          # モーダル（遊び方など）
+│   │   │   └── exchange-modal.js # 交換モーダル
+│   │   ├── input/
+│   │   │   └── input.js    # 入力の処理（クリック・タップ・長押し）
+│   │   └── main.js         # 起動・初期化
+│   └── （画像アセット）
+├── README.md
+└── LICENSE
+```
+
+## ファイルの役割
+
+- **index.html**：入口だけ。CSSとJavaScriptを読み込む。ゲームの処理は書かない。
+- **assets/js/core/**：処理をまとめたフォルダ。画面の描画はしない。
+  - **constants.js**：定数。初期HP/MP/LP、手札の枚数、属性などの決まった値。
+  - **deck.js**：デッキとカードデータ。200枚のカードと図鑑No.を作る。
+  - **state.js**：ゲームの状態。HP/MP/LP、手札、場に出ているカードなどを管理する。
+  - **rules.js**：ルール。属性の相性や、攻撃・防御が成立するかの判定。
+  - **scheduler.js**：進行の段取り。ターンの流れを制御する。
+  - **log.js**：バトルログ。対戦の経過を記録して表示する。
+  - **actions.js**：行動。カードの使用や、攻撃・防御の実行。
+  - **defense.js**：防御の処理。
+  - **turn.js**：ターンの流れ。
+  - **cpu.js**：CPUのAI。CPUの行動を決める。
+  - **exchange.js**：交換カードの処理。変換・授与・奉納・盗む・贈る。
+  - **game-over.js**：ゲーム終了の処理。
+- **assets/js/ui/**：描画をまとめたフォルダ。オブジェクトごとに分かれている。ゲームのルールは書かない。
+  - **card.js**：カードの描画。
+  - **field.js**：フィールドの描画。
+  - **hand.js**：手札の描画。
+  - **status-bar.js**：HP/MP/LPの表示。
+  - **board.js**：盤面の描画。
+  - **tooltip.js**：ツールチップ。長押ししたときの効果表示。
+  - **toast.js**：トースト通知。
+  - **modal.js**：モーダル。遊び方などの画面。
+  - **exchange-modal.js**：交換モーダル。
+- **assets/js/input/input.js**：入力の処理。クリック・タップ・長押しを受け取る。
+- **assets/js/main.js**：起動・初期化。ゲームを立ち上げる。
+- **assets/css/**：スタイルをまとめたフォルダ。見た目ごとに分かれている。
+  - **base.css**：基本のスタイル。
+  - **status-bar.css**：ステータスバー（HP/MP/LP）のスタイル。
+  - **field.css**：フィールドのスタイル。
+  - **hand.css**：手札のスタイル。
+  - **card.css**：カードのスタイル。
+  - **feedback.css**：トーストなどのフィードバックのスタイル。
+  - **modal.css**：モーダルのスタイル。
+  - **responsive.css**：レスポンシブ対応。
 
 ## 開発フロー
 

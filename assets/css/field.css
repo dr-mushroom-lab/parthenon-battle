@@ -1,0 +1,52 @@
+/* フィールド：神殿の背景・つなぎ目・攻撃／防御の銘板 */
+  /* フィールド：参考イメージの神殿・柱・大理石の床そのもの（相手＝夜の神殿、自分＝白大理石の神殿） */
+  .field{position:relative;flex:none;overflow:hidden;}
+  .cpu-zone .field{
+    height:clamp(148px,min(43vw,27dvh),248px);
+    border:1px solid rgba(122,94,40,.95);border-radius:3px;
+    background:url("../images/field-opponent.jpg") center/cover no-repeat;
+    box-shadow:inset 0 0 0 1px rgba(212,175,55,.3),inset 0 0 70px rgba(0,0,0,.45),0 3px 12px rgba(60,44,8,.3);
+  }
+  .cpu-zone.active .field{border-color:var(--gold-dark);box-shadow:0 0 0 1px rgba(212,175,55,.75),inset 0 0 70px rgba(0,0,0,.45),0 6px 20px rgba(60,44,8,.35);}
+  /* 自分側も相手側と同じく、額縁の中で背景画像を全面に敷く（途中で薄れて途切れない） */
+  .you-zone .field{
+    height:clamp(136px,min(39vw,24dvh),224px);
+    border:1px solid rgba(122,94,40,.95);border-radius:3px;
+    background:url("../images/field-player.jpg") center/cover no-repeat;
+    box-shadow:inset 0 0 0 1px rgba(212,175,55,.35),inset 0 0 60px rgba(150,116,40,.18),0 3px 12px rgba(60,44,8,.3);
+  }
+  .you-zone.active .field{border-color:var(--gold-dark);box-shadow:0 0 0 1px rgba(212,175,55,.75),inset 0 0 60px rgba(150,116,40,.18),0 6px 20px rgba(60,44,8,.35);}
+  .scene,.floor{display:none;}
+  /* 中央のつなぎ目：暗い相手側と明るい自分側が接する境に、細い金線と小さな菱形だけ */
+  .divider{
+    position:relative;flex:none;height:10px;z-index:5;margin:-5px -6px;
+    background:linear-gradient(180deg,rgba(184,134,11,.9),rgba(184,134,11,.9)) center/100% 1px no-repeat;
+  }
+  .divider .diamond{
+    position:absolute;left:50%;top:50%;width:13px;height:13px;
+    transform:translate(-50%,-50%) rotate(45deg);
+    background:linear-gradient(135deg,#fdf6dd,#e8d194 55%,#c9a13f);
+    border:1px solid rgba(122,94,40,.95);
+    box-shadow:0 1px 4px rgba(60,44,8,.45),inset 0 0 0 2px rgba(255,253,246,.55);
+  }
+  .divider .diamond::after{
+    content:"";position:absolute;inset:3px;border:1px solid rgba(122,94,40,.8);
+    background:rgba(184,134,11,.35);
+  }
+  /* 攻撃／防御の合計：白大理石の銘板に月桂樹 */
+  .field-total{
+    position:absolute;right:12px;bottom:12px;z-index:30;pointer-events:none;display:none;
+    font-family:"Shippori Mincho",serif;font-size:1.05rem;font-weight:800;letter-spacing:.08em;color:var(--ink);
+    background:url("../images/plaque.jpg") center/100% 100% no-repeat;
+    min-width:min(178px,44vw);max-width:52vw;white-space:nowrap;text-align:center;padding:11px clamp(20px,6vw,38px);
+    filter:drop-shadow(0 4px 7px rgba(60,44,8,.35));
+  }
+  .field-total b{font-family:"Cinzel",serif;font-size:1.7rem;color:var(--red);margin-left:7px;vertical-align:-3px;}
+  .field-cards{position:absolute;inset:0;z-index:3;}
+  .field .field-card{position:absolute;top:50%;transform:translateY(-50%);box-shadow:0 12px 24px rgba(40,30,6,.5);cursor:pointer;}
+  .field .field-card.preview{outline:2px solid rgba(138,100,20,.8);outline-offset:2px;opacity:.94;}
+  #youField.confirmable{cursor:pointer;animation:fieldPulse 1.2s ease-in-out infinite;}
+  @keyframes fieldPulse{
+    0%,100%{box-shadow:inset 0 0 34px rgba(184,134,11,.22);}
+    50%{box-shadow:inset 0 0 44px rgba(212,175,55,.45);}
+  }
