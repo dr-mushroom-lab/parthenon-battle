@@ -4,7 +4,7 @@ God Fieldライクなカードバトルゲーム。CPU戦のみ。
 
 ## 概要
 
-- 神社・神様をテーマにした1対1のカードバトルゲーム（God Fieldライク）。
+- 神話をテーマにした1対1のカードバトルゲーム（God Fieldライク）。
 - CPU戦のみ。オンライン対戦は後で検討する。
 - タイトルは「パルテノン・バトル」。雰囲気はパルテノン・大理石・金。
 
@@ -92,7 +92,16 @@ parthenon-battle/
 │   │   ├── input/
 │   │   │   └── input.js    # 入力の処理（クリック・タップ・長押し）
 │   │   └── main.js         # 起動・初期化
-│   └── （画像アセット）
+│   └── images/             # 画面に使う画像アセット
+│       ├── field-opponent.jpg
+│       ├── field-player.jpg
+│       ├── laurel.png
+│       ├── marble-dark.jpg
+│       ├── marble-light.jpg
+│       ├── plaque.jpg
+│       ├── side-opponent.jpg
+│       ├── side-player.jpg
+│       └── title.png
 ├── README.md
 └── LICENSE
 ```

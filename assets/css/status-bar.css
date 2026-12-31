@@ -8,6 +8,7 @@
     filter:drop-shadow(0 2px 3px rgba(90,64,10,.28));
   }
   .cpu-zone .side{
+    z-index:1;
     background:url("../images/side-opponent.jpg") center/100% 100% no-repeat;color:#eef1f6;
   }
   .you-zone .side{
