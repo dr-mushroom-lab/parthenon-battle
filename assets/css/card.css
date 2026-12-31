@@ -56,6 +56,17 @@
   .card .power{position:relative;font-weight:900;line-height:1;min-height:1em;font-size:clamp(.92rem,calc(var(--cw,110px)*.22),1.55rem);}
   .card .power small{font-size:.52em;font-weight:800;color:#ffe9b0;margin-right:3px;letter-spacing:.08em;}
   .card .power-top{color:#fff;}
+  /* 手札のカード：名前と効果文を表示しない。攻撃と防御だけ（ゴッドフィールド風） */
+  .hand .card .cname{display:none;}
+  .hand .card .card-effect{display:none;}
+  /* 手札では攻撃・防御の数字を大きく、上下に配置して見やすくする */
+  .hand .card{justify-content:space-between;padding:8px 4px;gap:6px;}
+  .hand .card .power{font-size:clamp(1.2rem,calc(var(--cw,110px)*.3),1.9rem);}
+  .hand .card .power small{font-size:.5em;}
+  .hand .card .meta{font-size:clamp(.72rem,calc(var(--cw,110px)*.11),.95rem);}
+  .hand .card .attr{width:1.8em;height:1.8em;}
+  /* 手札では上の数字がないカードのmeta寄せを無効化（space-betweenで均等に配置するため） */
+  .hand .card:has(.power-top:empty) .meta{margin-top:0;}
   .card .power-bottom{
     color:#fff;min-width:64%;padding:2px 8px 3px;border:1px solid rgba(212,175,55,.85);border-radius:3px;
     background:linear-gradient(180deg,rgba(0,0,0,.18),rgba(0,0,0,.38));

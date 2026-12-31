@@ -38,17 +38,17 @@
   }
   /* タイトル：神殿・月桂樹・文字だけを切り出した素材を、縦横比そのままで小さく置く（柱・縦線なし、縦つぶれなし） */
   .ornament{
-    position:relative;flex:none;height:clamp(48px,12.5vw,60px);
+    position:relative;flex:none;height:clamp(56px,14vw,72px);
     background:url("../images/title.png") center/auto 100% no-repeat;
   }
   .topbtns{position:absolute;right:3px;top:3px;display:flex;gap:4px;z-index:2;opacity:.92;}
   .iconbtn{
-    width:26px;height:26px;border-radius:50%;flex:none;padding:0;
+    width:30px;height:30px;border-radius:50%;flex:none;padding:0;
     display:inline-flex;align-items:center;justify-content:center;
     background:linear-gradient(180deg,rgba(255,253,246,.92),rgba(240,228,198,.92)),var(--marble) center/300px auto;
     border:1px solid rgba(154,120,52,.9);color:var(--gold-dark);
-    font-family:"Cinzel",serif;font-weight:700;font-size:.95rem;line-height:1;
+    font-family:"Cinzel",serif;font-weight:700;font-size:1.05rem;line-height:1;
     box-shadow:inset 0 0 0 2px rgba(255,253,246,.75),inset 0 0 0 3px rgba(184,134,11,.35),0 1px 4px rgba(90,64,10,.28);
   }
-  .iconbtn svg{width:16px;height:16px;display:block;}
+  .iconbtn svg{width:18px;height:18px;display:block;}
   .iconbtn:hover{border-color:var(--gold-dark);}

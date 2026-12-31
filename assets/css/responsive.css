@@ -3,15 +3,15 @@
     .wrap{padding:10px 12px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));gap:4px;}
     .wrap::before{inset:4px;}
     .hand-wrap{padding:0;}
-    .hand-laurel{left:-4px;height:min(56%,148px);}
+    .hand-laurel{left:-4px;height:min(64%,164px);}
     .hand-laurel.flip{left:auto;right:-8px;}
-    .iconbtn{width:25px;height:25px;font-size:.85rem;}
+    .iconbtn{width:28px;height:28px;font-size:.95rem;}
     .topbtns{gap:3px;}
     .side{min-height:44px;padding:3px 14px;gap:5px;}
-    .stat{font-size:.8rem;} .stat b{font-size:1.22rem;margin-left:6px;}
+    .stat{font-size:.9rem;} .stat b{font-size:1.4rem;margin-left:6px;}
     .stats{gap:17px;}
-    .field-total{right:8px;bottom:9px;font-size:.92rem;min-width:min(148px,38vw);padding:9px clamp(18px,5.5vw,30px);}
-    .field-total b{font-size:1.45rem;}
+    .field-total{right:8px;bottom:9px;font-size:1.05rem;min-width:min(164px,42vw);padding:11px clamp(20px,5.5vw,34px);}
+    .field-total b{font-size:1.65rem;}
     .modal{padding:24px 16px 0;}
     .modal .actions{margin:10px -16px 0;padding:10px 16px 12px;}
     .modal h2{font-size:1.18rem;margin-bottom:2px;}
