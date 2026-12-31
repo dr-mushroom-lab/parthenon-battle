@@ -12,8 +12,8 @@ function layoutHand(){
   if(!count) return;
   var W = handEl.clientWidth, H = handEl.clientHeight - 12; /* 上下の余白ぶん。枠に被らないよう必ず収める */
   if(W < 10 || H < 10) return;
-  var gap = W < 520 ? 6 : 8;
-  var target = W >= 700 ? 140 : 118;
+  var gap = W < 520 ? 5 : 6;
+  var target = W >= 700 ? 165 : 140;
   var ratio = 1.38;
   var best = null;
   for(var cols = Math.min(3,count); cols <= count; cols++){
