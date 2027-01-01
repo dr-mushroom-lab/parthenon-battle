@@ -1,10 +1,15 @@
-// パルテノン・バトル — 描画：長押しツールチップ（LP＋効果）
+/*
+ * assets/js/ui/tooltip.js — 長押しで出す名前＋LP＋効果のツールチップ（手札では名前を出さないのでここで確認する）
+ * classic script として index.html の順に読み込まれ、全ファイルでグローバルを共有する
+ * （ES module ではないので GitHub Pages でもそのまま動く）。
+ */
 "use strict";
+
 var suppressClickUntil = 0;
 function showTooltip(btn,card){
   var tip = document.getElementById("tooltip");
   var eff = effectText(card);
-  tip.innerHTML = (card.lp>0 ? "<b>LP "+card.lp+"</b>" : "")+(eff ? (card.lp>0?"｜":"")+esc(eff) : "");
+  tip.innerHTML = "<b>"+esc(card.name)+"</b>"+(card.lp>0 ? "｜LP "+card.lp : "")+(eff ? "｜"+esc(eff) : "");
   var r = btn.getBoundingClientRect();
   var x = Math.max(96, Math.min(window.innerWidth-96, r.left+r.width/2));
   tip.style.left = x+"px";
@@ -31,4 +36,3 @@ function attachLongPress(btn,card){
   btn.addEventListener("pointerleave", end);
   btn.addEventListener("contextmenu", function(e){ e.preventDefault(); });
 }
-/* 攻／＋は上部、防は下部。effect はフィールドに置いたときの効果文1行 */

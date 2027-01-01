@@ -1,33 +1,33 @@
-/* ステータスバー：ゾーン・HP/MP/LPの銘板・増減表示 */
-  /* ゾーン：相手＝暗く沈んだ神殿、自分＝明るい大理石の神殿 */
-  .zone{position:relative;flex:none;display:flex;flex-direction:column;gap:5px;}
-  /* HP/MP/LP の銘板：相手は黒大理石、自分は白大理石。細い金の二重線と中央の菱形飾り */
-  .side{
-    position:relative;flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;
-    min-height:48px;padding:4px 20px;
-    filter:drop-shadow(0 2px 3px rgba(90,64,10,.28));
-  }
-  .cpu-zone .side{
-    background:url("../images/side-opponent.png") center/100% 100% no-repeat;color:#eef1f6;
-  }
-  .you-zone .side{
-    background:url("../images/side-player.png") center/100% 100% no-repeat;color:var(--ink);
-  }
-  .stats{display:flex;gap:clamp(12px,4.5vw,42px);min-width:0;font-family:"Cinzel","Zen Kaku Gothic New",serif;font-weight:700;}
-  .stat{font-size:1rem;letter-spacing:.14em;white-space:nowrap;}
-  .stat b{font-size:1.6rem;margin-left:8px;letter-spacing:.02em;}
-  .cpu-zone .stat{color:#d7dee9;} .cpu-zone .stat b{color:#fff;}
-  .you-zone .stat{color:var(--sub);} .you-zone .stat b{color:#2e2110;}
-  .statuses{display:flex;gap:4px;flex-wrap:wrap;justify-self:start;min-width:0;}
-  .status{font-size:.64rem;font-weight:800;border-radius:2px;padding:2px 6px;border:1px solid rgba(184,134,11,.85);white-space:nowrap;box-shadow:inset 0 0 0 1px rgba(255,248,220,.35);}
-  .cpu-zone .status{background:rgba(8,11,16,.55);color:#eef1f6;}
-  .you-zone .status{background:rgba(255,253,246,.88);color:var(--ink);}
-  .status.poison{border-color:#5da463;color:#2e6b34;}
-  .cpu-zone .status.poison{color:#a9e5ad;}
-  .status.avatar{border-color:var(--gold2);color:var(--gold-dark);}
-  .cpu-zone .status.avatar{color:var(--gold2);}
-  .side-end{justify-self:end;display:flex;gap:6px;align-items:center;}
-  /* HP/MP/LP の増減をその場で見せる（文字の案内は出さない） */
-  .delta{position:absolute;top:1px;z-index:20;pointer-events:none;font-family:"Cinzel",serif;font-weight:700;font-size:1.05rem;line-height:1;transform:translateX(-50%);background:rgba(255,253,246,.94);border:1px solid rgba(154,120,52,.9);border-radius:999px;padding:2px 8px;box-shadow:0 2px 6px rgba(60,44,8,.35);animation:deltaFloat 1.9s ease-out forwards;}
-  .delta.down{color:#c0392b;} .delta.up{color:#2e7d32;} .delta.mp{color:#1f6fb2;} .delta.lp{color:#9a6b00;}
-  @keyframes deltaFloat{0%{opacity:0;transform:translate(-50%,6px);}18%{opacity:1;}100%{opacity:0;transform:translate(-50%,-16px);}}
+/* assets/css/status-bar.css — HP/MP/LP の銘板・状態表示・増減表示 */
+/* ゾーン：相手＝暗く沈んだ神殿、自分＝明るい大理石の神殿 */
+.zone{position:relative;flex:none;display:flex;flex-direction:column;gap:5px;}
+/* HP/MP/LP の銘板：相手は黒大理石、自分は白大理石。細い金の二重線と中央の菱形飾り */
+.side{
+  position:relative;flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;
+  min-height:54px;padding:5px 22px;
+  filter:drop-shadow(0 2px 3px rgba(90,64,10,.28));
+}
+.cpu-zone .side{
+  background:url("../images/side-opponent.png") center/100% 100% no-repeat;color:#eef1f6;
+}
+.you-zone .side{
+  background:url("../images/side-player.png") center/100% 100% no-repeat;color:var(--ink);
+}
+.stats{display:flex;gap:clamp(12px,4.5vw,42px);min-width:0;font-family:"Cinzel","Zen Kaku Gothic New",serif;font-weight:700;}
+.stat{font-size:1rem;letter-spacing:.14em;white-space:nowrap;}
+.stat b{font-size:1.6rem;margin-left:8px;letter-spacing:.02em;}
+.cpu-zone .stat{color:#d7dee9;} .cpu-zone .stat b{color:#fff;}
+.you-zone .stat{color:var(--sub);} .you-zone .stat b{color:#2e2110;}
+.statuses{display:flex;gap:4px;flex-wrap:wrap;justify-self:start;min-width:0;}
+.status{font-size:.72rem;font-weight:800;border-radius:2px;padding:3px 8px;border:1px solid rgba(184,134,11,.85);white-space:nowrap;box-shadow:inset 0 0 0 1px rgba(255,248,220,.35);}
+.cpu-zone .status{background:rgba(8,11,16,.55);color:#eef1f6;}
+.you-zone .status{background:rgba(255,253,246,.88);color:var(--ink);}
+.status.poison{border-color:#5da463;color:#2e6b34;}
+.cpu-zone .status.poison{color:#a9e5ad;}
+.status.avatar{border-color:var(--gold2);color:var(--gold-dark);}
+.cpu-zone .status.avatar{color:var(--gold2);}
+.side-end{justify-self:end;display:flex;gap:6px;align-items:center;}
+/* HP/MP/LP の増減をその場で見せる（文字の案内は出さない） */
+.delta{position:absolute;top:1px;z-index:20;pointer-events:none;font-family:"Cinzel",serif;font-weight:700;font-size:1.2rem;line-height:1;transform:translateX(-50%);background:rgba(255,253,246,.94);border:1px solid rgba(154,120,52,.9);border-radius:999px;padding:2px 8px;box-shadow:0 2px 6px rgba(60,44,8,.35);animation:deltaFloat 1.9s ease-out forwards;}
+.delta.down{color:#c0392b;} .delta.up{color:#2e7d32;} .delta.mp{color:#1f6fb2;} .delta.lp{color:#9a6b00;}
+@keyframes deltaFloat{0%{opacity:0;transform:translate(-50%,6px);}18%{opacity:1;}100%{opacity:0;transform:translate(-50%,-16px);}}

@@ -1,54 +1,53 @@
-/* 基本：変数・全体・額縁・タイトル・アイコンボタン */
-
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  :root{
-    --ink:#3a2c14; --sub:#7a683f; --gold:#b8860b; --gold2:#d4af37; --gold-dark:#8a6414;
-    --red:#a52a1a; --line:rgba(150,116,40,.55);
-    --veins:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.006 0.018' numOctaves='4' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0.60 0 0 0 0 0.52 0 0 0 0 0.38 0 0 0 0.5 0'/%3E%3C/filter%3E%3Crect width='420' height='420' filter='url(%23m)' opacity='0.42'/%3E%3C/svg%3E");
-    --veins-dark:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.006 0.018' numOctaves='4' seed='11'/%3E%3CfeColorMatrix values='0 0 0 0 0.85 0 0 0 0 0.88 0 0 0 0 0.95 0 0 0 0.45 0'/%3E%3C/filter%3E%3Crect width='420' height='420' filter='url(%23m)' opacity='0.34'/%3E%3C/svg%3E");
-    --marble:url("../images/marble-light.jpg");
-    --marble-dark:url("../images/marble-dark.jpg");
-    --floor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 120' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23c2a15c' stroke-width='1'%3E%3Cpath d='M0 14 H800'/%3E%3Cpath d='M310 14 H490 L640 120 H160 Z'/%3E%3Cpath d='M120 14 L-60 120 M240 14 L120 120 M560 14 L680 120 M680 14 L860 120'/%3E%3Cpath d='M262 52 H538 M214 88 H586'/%3E%3C/g%3E%3C/svg%3E");
-  }
-  html,body{margin:0;padding:0;height:100%;}
-  body{
-    background:
-      radial-gradient(1100px 620px at 50% -10%,rgba(255,252,240,.7),transparent 62%),
-      radial-gradient(120% 90% at 50% 55%,transparent 55%,rgba(122,94,40,.32) 100%),
-      var(--marble) center/560px auto repeat;
-    color:var(--ink);font-family:"Zen Kaku Gothic New",sans-serif;
-    overflow:hidden;overscroll-behavior:none;
-  }
-  button{font-family:inherit;cursor:pointer;}
-  /* 額縁：細い金の二重線だけ（うずまき・鍵文様の装飾は置かない）、白大理石の地 */
-  .wrap{
-    position:relative;max-width:760px;margin:0 auto;height:100vh;height:100dvh;overflow:hidden;
-    display:flex;flex-direction:column;gap:5px;border-radius:16px;
-    padding:12px 15px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-    background:
-      radial-gradient(720px 420px at 50% 0%,rgba(255,252,240,.5),transparent 65%),
-      linear-gradient(180deg,rgba(255,253,246,.18),rgba(238,226,196,.22)),
-      var(--marble) center/560px auto repeat;
-    box-shadow:0 0 0 1px rgba(154,120,52,.8),0 18px 60px rgba(90,64,10,.35),inset 0 0 0 3px rgba(255,253,246,.5),inset 0 0 0 4px rgba(154,120,52,.55),inset 0 0 70px rgba(150,116,40,.16);
-  }
-  .wrap::before{
-    content:"";position:absolute;inset:5px;z-index:40;pointer-events:none;border-radius:12px;
-    border:1px solid rgba(154,120,52,.85);
-    box-shadow:inset 0 0 0 3px rgba(255,253,246,.35),inset 0 0 0 4px rgba(154,120,52,.5);
-  }
-  /* タイトル：神殿・月桂樹・文字だけを切り出した素材を、縦横比そのままで小さく置く（柱・縦線なし、縦つぶれなし） */
-  .ornament{
-    position:relative;flex:none;height:clamp(56px,14vw,72px);
-    background:url("../images/title.png") center/auto 100% no-repeat;
-  }
-  .topbtns{position:absolute;right:3px;top:3px;display:flex;gap:4px;z-index:2;opacity:.92;}
-  .iconbtn{
-    width:30px;height:30px;border-radius:50%;flex:none;padding:0;
-    display:inline-flex;align-items:center;justify-content:center;
-    background:linear-gradient(180deg,rgba(255,253,246,.92),rgba(240,228,198,.92)),var(--marble) center/300px auto;
-    border:1px solid rgba(154,120,52,.9);color:var(--gold-dark);
-    font-family:"Cinzel",serif;font-weight:700;font-size:1.05rem;line-height:1;
-    box-shadow:inset 0 0 0 2px rgba(255,253,246,.75),inset 0 0 0 3px rgba(184,134,11,.35),0 1px 4px rgba(90,64,10,.28);
-  }
-  .iconbtn svg{width:18px;height:18px;display:block;}
-  .iconbtn:hover{border-color:var(--gold-dark);}
+/* assets/css/base.css — 全体の地・額縁・タイトル・上部ボタン */
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+:root{
+  --ink:#3a2c14; --sub:#7a683f; --gold:#b8860b; --gold2:#d4af37; --gold-dark:#8a6414;
+  --red:#a52a1a; --line:rgba(150,116,40,.55);
+  --veins:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.006 0.018' numOctaves='4' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0.60 0 0 0 0 0.52 0 0 0 0 0.38 0 0 0 0.5 0'/%3E%3C/filter%3E%3Crect width='420' height='420' filter='url(%23m)' opacity='0.42'/%3E%3C/svg%3E");
+  --veins-dark:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.006 0.018' numOctaves='4' seed='11'/%3E%3CfeColorMatrix values='0 0 0 0 0.85 0 0 0 0 0.88 0 0 0 0 0.95 0 0 0 0.45 0'/%3E%3C/filter%3E%3Crect width='420' height='420' filter='url(%23m)' opacity='0.34'/%3E%3C/svg%3E");
+  --marble:url("../images/marble-light.jpg");
+  --marble-dark:url("../images/marble-dark.jpg");
+  --floor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 120' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23c2a15c' stroke-width='1'%3E%3Cpath d='M0 14 H800'/%3E%3Cpath d='M310 14 H490 L640 120 H160 Z'/%3E%3Cpath d='M120 14 L-60 120 M240 14 L120 120 M560 14 L680 120 M680 14 L860 120'/%3E%3Cpath d='M262 52 H538 M214 88 H586'/%3E%3C/g%3E%3C/svg%3E");
+}
+html,body{margin:0;padding:0;height:100%;}
+body{
+  background:
+    radial-gradient(1100px 620px at 50% -10%,rgba(255,252,240,.7),transparent 62%),
+    radial-gradient(120% 90% at 50% 55%,transparent 55%,rgba(122,94,40,.32) 100%),
+    var(--marble) center/560px auto repeat;
+  color:var(--ink);font-family:"Zen Kaku Gothic New",sans-serif;
+  overflow:hidden;overscroll-behavior:none;
+}
+button{font-family:inherit;cursor:pointer;}
+/* 額縁：細い金の二重線だけ（うずまき・鍵文様の装飾は置かない）、白大理石の地 */
+.wrap{
+  position:relative;max-width:880px;margin:0 auto;height:100vh;height:100dvh;overflow:hidden;
+  display:flex;flex-direction:column;gap:6px;border-radius:16px;
+  padding:12px 16px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:
+    radial-gradient(720px 420px at 50% 0%,rgba(255,252,240,.5),transparent 65%),
+    linear-gradient(180deg,rgba(255,253,246,.18),rgba(238,226,196,.22)),
+    var(--marble) center/560px auto repeat;
+  box-shadow:0 0 0 1px rgba(154,120,52,.8),0 18px 60px rgba(90,64,10,.35),inset 0 0 0 3px rgba(255,253,246,.5),inset 0 0 0 4px rgba(154,120,52,.55),inset 0 0 70px rgba(150,116,40,.16);
+}
+.wrap::before{
+  content:"";position:absolute;inset:5px;z-index:40;pointer-events:none;border-radius:12px;
+  border:1px solid rgba(154,120,52,.85);
+  box-shadow:inset 0 0 0 3px rgba(255,253,246,.35),inset 0 0 0 4px rgba(154,120,52,.5);
+}
+/* タイトル：神殿・月桂樹・文字だけを切り出した素材を、縦横比そのままで小さく置く（柱・縦線なし、縦つぶれなし） */
+.ornament{
+  position:relative;flex:none;height:clamp(40px,10vw,52px);
+  background:url("../images/title.png") center/auto 100% no-repeat;
+}
+.topbtns{position:absolute;right:3px;top:3px;display:flex;gap:4px;z-index:2;opacity:.92;}
+.iconbtn{
+  width:30px;height:30px;border-radius:50%;flex:none;padding:0;
+  display:inline-flex;align-items:center;justify-content:center;
+  background:linear-gradient(180deg,rgba(255,253,246,.92),rgba(240,228,198,.92)),var(--marble) center/300px auto;
+  border:1px solid rgba(154,120,52,.9);color:var(--gold-dark);
+  font-family:"Cinzel",serif;font-weight:700;font-size:1.05rem;line-height:1;
+  box-shadow:inset 0 0 0 2px rgba(255,253,246,.75),inset 0 0 0 3px rgba(184,134,11,.35),0 1px 4px rgba(90,64,10,.28);
+}
+.iconbtn svg{width:18px;height:18px;display:block;}
+.iconbtn:hover{border-color:var(--gold-dark);}
