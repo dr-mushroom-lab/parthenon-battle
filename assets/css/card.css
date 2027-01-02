@@ -1,98 +1,161 @@
-/* assets/css/card.css — カード本体（属性色・枠の形・数字・選択状態） */
-/* カード：属性色の地に金の二重額縁と四隅の飾り。無属性は白大理石 */
+/* assets/css/card.css — カード本体（全て長方形・○攻撃／□防御・SAMPLE画像・フィールドの6:8カード・裏面） */
+/*
+ * カードは分類で形を変えず、全て同じ長方形。
+ * 左上の○＝攻／＋、左下の□＝防（魔法はMP消費）。手札は名前を出さず画像と数字だけ。
+ * フィールドでは縦:横＝6:8になり、左半分に手札と同じ6:4の画像、右半分に名称＋説明、右下の◇がLP。
+ */
 .card{
   --attr:#9a93ad;
+  --badge:calc(var(--cw,120px)*.28);
   position:relative;text-align:center;color:#fff;width:100%;height:100%;min-height:0;
-  background:linear-gradient(165deg,color-mix(in srgb,var(--attr) 72%,#ffffff),color-mix(in srgb,var(--attr) 92%,#000000) 52%,color-mix(in srgb,var(--attr) 66%,#000000));
-  border:3px solid var(--gold2);
-  box-shadow:inset 0 0 0 2px rgba(90,64,10,.6),inset 0 0 20px rgba(0,0,0,.3),0 3px 9px rgba(90,64,10,.3);
-  padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;
-  overflow:hidden;
+  background:#16263f;
+  border:2px solid var(--gold2);border-radius:7px;
+  box-shadow:inset 0 0 0 1px rgba(90,64,10,.65),0 3px 9px rgba(90,64,10,.35);
+  padding:0;overflow:hidden;
   user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;
-  transition:transform .15s ease,box-shadow .15s ease,opacity .15s ease;
-  text-shadow:0 1px 2px rgba(0,0,0,.45);
+  transition:transform .15s ease,box-shadow .15s ease,opacity .15s ease,filter .15s ease;
 }
-.card[data-attr="light"]{color:#4a3608;text-shadow:0 1px 0 rgba(255,255,255,.4);}
-.card[data-attr="none"]{color:#3a2c14;text-shadow:none;background:var(--veins),linear-gradient(180deg,#fffdf6,#efe3c6);}
-.card::after{
-  content:"";position:absolute;inset:4px;border:1px solid rgba(212,175,55,.9);border-radius:inherit;pointer-events:none;
+/* ---- カード画像（今はSAMPLE。属性の色で地を染める） ---- */
+.card-art{
+  position:absolute;inset:0;display:block;overflow:hidden;
   background:
-    radial-gradient(circle 3px at 5px 5px,#f6dd8f 98%,transparent),
-    radial-gradient(circle 3px at calc(100% - 5px) 5px,#f6dd8f 98%,transparent),
-    radial-gradient(circle 3px at 5px calc(100% - 5px),#f6dd8f 98%,transparent),
-    radial-gradient(circle 3px at calc(100% - 5px) calc(100% - 5px),#f6dd8f 98%,transparent);
+    radial-gradient(62% 17% at 24% 20%,rgba(255,255,255,.34),transparent 70%),
+    radial-gradient(52% 14% at 76% 31%,rgba(255,255,255,.26),transparent 70%),
+    linear-gradient(180deg,transparent 66%,rgba(6,14,28,.52) 100%),
+    radial-gradient(120% 55% at 50% 0%,rgba(255,255,255,.34),transparent 55%),
+    radial-gradient(circle at 50% 34%,color-mix(in srgb,var(--attr) 46%,#ffffff),transparent 62%),
+    linear-gradient(180deg,
+      color-mix(in srgb,var(--attr) 58%,#8fb6d9) 0%,
+      color-mix(in srgb,var(--attr) 78%,#1d3355) 52%,
+      color-mix(in srgb,var(--attr) 62%,#0d1830) 100%);
 }
-.card[data-attr="none"]::after{border-color:rgba(150,116,40,.65);}
-.card.weapon{border-radius:3px 20px 3px 20px;}
-.card.armor{border-radius:5px 5px 22px 22px;}
-.card.medicine{border-radius:22px;}
-.card.magic{border-style:double;border-width:6px;border-radius:12px;}
-.card.exchange{border-style:dashed;border-radius:5px;}
-.card.avatar{border-style:double;border-width:6px;border-radius:18px;}
-.card.plus{border-radius:20px 3px 20px 3px;}
-.card .attr-bg{
-  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-  font-family:"Shippori Mincho",serif;font-weight:800;color:#fff;opacity:.16;
-  font-size:calc(var(--cw,110px)*.58);pointer-events:none;line-height:1;
+.card[data-attr="none"] .card-art{
+  background:
+    radial-gradient(62% 17% at 24% 20%,rgba(255,255,255,.34),transparent 70%),
+    radial-gradient(52% 14% at 76% 31%,rgba(255,255,255,.26),transparent 70%),
+    linear-gradient(180deg,transparent 66%,rgba(6,14,28,.52) 100%),
+    radial-gradient(120% 55% at 50% 0%,rgba(255,255,255,.30),transparent 55%),
+    radial-gradient(circle at 50% 34%,rgba(214,228,246,.55),transparent 62%),
+    linear-gradient(180deg,#5d7ea6 0%,#24395c 52%,#101f38 100%);
 }
-.card[data-attr="none"] .attr-bg{color:var(--gold-dark);opacity:.14;}
-.card .meta{position:relative;display:flex;gap:5px;align-items:center;justify-content:center;font-weight:900;line-height:1;font-size:clamp(.66rem,calc(var(--cw,110px)*.115),.95rem);}
-.card .attr{
-  width:1.62em;height:1.62em;font-size:1.1em;border-radius:50%;flex:none;
-  background:radial-gradient(circle at 35% 30%,#f6dd8f,#c99a2e 65%,#8a6414);
-  color:#43320f;display:inline-flex;align-items:center;justify-content:center;
-  box-shadow:inset 0 0 0 1px rgba(90,64,10,.6);
+.card[data-attr="light"] .card-art{
+  background:
+    radial-gradient(62% 17% at 24% 20%,rgba(255,255,255,.34),transparent 70%),
+    radial-gradient(52% 14% at 76% 31%,rgba(255,255,255,.26),transparent 70%),
+    linear-gradient(180deg,transparent 66%,rgba(6,14,28,.52) 100%),
+    radial-gradient(120% 55% at 50% 0%,rgba(255,255,255,.5),transparent 55%),
+    radial-gradient(circle at 50% 34%,rgba(255,240,190,.85),transparent 62%),
+    linear-gradient(180deg,#d9b45c 0%,#8a6a24 55%,#4c3a10 100%);
 }
-.card .type{color:#fff3cf;letter-spacing:.1em;text-shadow:0 1px 3px rgba(0,0,0,.55);}
-.card[data-attr="light"] .type{color:#6d4e08;text-shadow:none;}
-.card[data-attr="light"] .power-top{color:#8a2d10;}
-.card[data-attr="light"] .power-top small{color:#6d4e08;}
-.card[data-attr="none"] .type{color:#6d5626;}
-.card .cname{
-  position:relative;font-family:"Shippori Mincho",serif;font-weight:800;line-height:1.3;
-  font-size:clamp(.72rem,calc(var(--cw,110px)*.13),1.15rem);
+/* 神殿のシルエット（破風＋柱＋基壇） */
+.art-temple{position:absolute;left:11%;right:11%;top:26%;height:42%;display:block;opacity:.92;}
+.art-temple::before{
+  content:"";position:absolute;left:-4%;right:-4%;top:0;height:26%;
+  background:linear-gradient(180deg,rgba(255,248,220,.95),rgba(226,204,150,.9));
+  clip-path:polygon(50% 0,100% 100%,0 100%);
+}
+.art-temple::after{
+  content:"";position:absolute;left:2%;right:2%;top:30%;bottom:8%;
+  background:
+    linear-gradient(180deg,rgba(255,248,220,.95),rgba(226,204,150,.95)) top/100% 7% no-repeat,
+    repeating-linear-gradient(90deg,rgba(255,248,220,.92) 0 5%,transparent 5% 13.5%),
+    linear-gradient(180deg,rgba(226,204,150,.95),rgba(226,204,150,.95)) bottom/100% 9% no-repeat;
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,.35));
+}
+.art-sample{
+  position:absolute;left:0;right:0;bottom:16%;display:block;
+  font-family:"Cinzel",serif;font-weight:700;letter-spacing:.22em;text-indent:.22em;
+  font-size:calc(var(--cw,120px)*.105);color:rgba(255,252,240,.96);
+  text-shadow:0 1px 4px rgba(0,0,0,.65);
+}
+.art-sample::after{
+  content:"";display:block;width:52%;height:1px;margin:5px auto 0;
+  background:linear-gradient(90deg,transparent,rgba(212,175,55,.95),transparent);
+}
+/* ---- ○攻撃／□防御（属性・分類の小札は出さない） ---- */
+.badge{
+  position:absolute;left:5px;z-index:4;
+  width:var(--badge);height:var(--badge);
+  display:flex;align-items:center;justify-content:center;white-space:nowrap;
+  font-family:"Cinzel","Zen Kaku Gothic New",serif;font-weight:700;line-height:1;
+  font-size:calc(var(--badge)*.5);color:#fff;
+  background:radial-gradient(circle at 35% 28%,#33517c,#16263f 68%,#0d1830);
+  border:2px solid var(--gold2);
+  box-shadow:0 2px 6px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,248,220,.35);
+  text-shadow:0 1px 2px rgba(0,0,0,.6);
+}
+.badge-atk{top:5px;border-radius:50%;}
+.badge-def{bottom:5px;border-radius:4px;}
+/* ＋カードは「+4」を横一列で○に収める（2文字ぶん小さく） */
+.badge-plus{font-size:calc(var(--badge)*.4);letter-spacing:-.02em;}
+/* 防御バフ付き（例「11+3」）も□に収める */
+.badge-wide{font-size:calc(var(--badge)*.38);}
+.badge small{font-size:.42em;font-weight:900;letter-spacing:.04em;margin-right:1px;color:#ffe9b0;}
+.badge .buffplus{font-size:.5em;color:#ffe9b0;margin-left:1px;}
+/* ---- 選択・防御可能・使用不可 ---- */
+.card.selected{
+  transform:translateY(-6px);
+  box-shadow:0 0 0 3px var(--gold-dark),0 0 0 6px rgba(212,175,55,.4),0 14px 26px rgba(90,64,10,.5);
+}
+.card.eligible{box-shadow:0 0 0 3px #3e8e4f,0 3px 9px rgba(90,64,10,.35);}
+.card.selected.eligible{box-shadow:0 0 0 3px var(--gold-dark),0 0 0 6px rgba(212,175,55,.45),0 14px 26px rgba(90,64,10,.5);}
+.card.ineligible{opacity:.72;filter:grayscale(.5) saturate(.7);}
+.hand.dim .card{filter:saturate(.75);cursor:default;}
+.card.just-drawn{animation:drawnGlow 1.45s ease-out;}
+@keyframes drawnGlow{
+  0%{box-shadow:0 0 0 4px rgba(212,175,55,.95),0 0 24px rgba(212,175,55,.95);}
+  100%{box-shadow:inset 0 0 0 1px rgba(90,64,10,.65),0 3px 9px rgba(90,64,10,.35);}
+}
+/* ---- 補充前の裏面（手札の中に、補充される枚数ぶん並ぶ） ---- */
+.card.card-back{cursor:default;background:#f4ecd8;}
+.card.card-back img{width:100%;height:100%;object-fit:cover;display:block;}
+.card.card-back:disabled{opacity:1;color:inherit;}
+/* ---- フィールド：縦:横＝6:8。左半分＝手札と同じ6:4の画像、右半分＝名称＋説明、右下◇＝LP
+        （--cwはカードの高さ。バッジは画像幅4/6×手札と同じ.28） ---- */
+.field .field-card{
+  --badge:calc(var(--cw,140px)*.187);
+  display:flex;flex-direction:row;text-align:left;color:var(--ink);
+  background:linear-gradient(180deg,rgba(255,253,246,.5),rgba(243,234,210,.35)),var(--marble) center/420px auto;
+  border-radius:6px;
+  box-shadow:0 12px 24px rgba(40,30,6,.5),inset 0 0 0 1px rgba(90,64,10,.5);
+}
+.field .field-card.preview{box-shadow:0 0 0 2px rgba(138,100,20,.85),0 12px 24px rgba(40,30,6,.5);}
+.field-art{
+  position:relative;flex:0 0 50%;min-width:0;overflow:hidden;
+  border-right:2px solid var(--gold2);
+}
+/* SAMPLE文字も手札と同じ位置・比率（画像幅4/6×手札の.105） */
+.field-art .art-sample{font-size:calc(var(--cw,140px)*.07);bottom:16%;}
+.field-info{
+  position:relative;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;
+  padding:calc(var(--cw,140px)*.07) calc(var(--cw,140px)*.05) calc(var(--cw,140px)*.25);text-align:center;
+}
+.field-info .cname{
+  font-family:"Shippori Mincho",serif;font-weight:800;line-height:1.3;color:#1d2c47;
+  font-size:clamp(.62rem,calc(var(--cw,140px)*.08),1rem);
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;
 }
-.card .power{position:relative;font-weight:900;line-height:1;min-height:1em;font-size:clamp(1rem,calc(var(--cw,110px)*.30),2.1rem);}
-.card .power small{font-size:.52em;font-weight:800;color:#ffe9b0;margin-right:3px;letter-spacing:.08em;}
-.card .power-top{color:#fff;}
-.card .power-bottom{
-  color:#fff;min-width:64%;padding:2px 8px 3px;border:1px solid rgba(212,175,55,.85);border-radius:3px;
-  background:linear-gradient(180deg,rgba(0,0,0,.18),rgba(0,0,0,.38));
+.field-info .cname::after{
+  content:"";display:block;width:64%;height:1px;margin:6px auto 0;
+  background:linear-gradient(90deg,transparent,rgba(184,134,11,.9),transparent);
 }
-.card .power-bottom:empty{border-color:transparent;background:none;}
-.card .power.plus{color:#ffe9b0;}
-.card[data-attr="none"] .power-top{color:#b03a1a;}
-.card[data-attr="none"] .power-bottom{color:#31597f;background:linear-gradient(180deg,rgba(255,253,246,.75),rgba(239,227,198,.75));border-color:rgba(150,116,40,.6);}
-.card[data-attr="none"] .power-bottom:empty{background:none;border-color:transparent;}
-.card[data-attr="none"] .power.plus{color:#8a5a00;}
-.card[data-attr="none"] .power small{color:#7a5c1e;}
-.card .card-effect{
-  position:relative;width:100%;flex:1;min-height:0;font-size:clamp(.58rem,calc(var(--cw,110px)*.08),.82rem);
-  font-weight:700;color:rgba(255,246,220,.95);line-height:1.25;
-  display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;overflow-wrap:anywhere;
+.field-info .card-desc{
+  margin-top:6%;flex:1;min-height:0;width:100%;overflow:hidden;
+  font-size:clamp(.52rem,calc(var(--cw,140px)*.058),.75rem);
+  font-weight:700;line-height:1.45;color:#3a2c14;overflow-wrap:anywhere;
 }
-.card[data-attr="light"] .card-effect{color:#5c430c;}
-/* 上／下の数字がないカードは、名前が上に寄りすぎないよう少し下げる */
-.field .card:has(.power-top:empty) .meta{margin-top:16%;}
-.card .buffplus{font-size:.55em;color:#ffe9b0;margin-left:2px;}
-.card[data-attr="none"] .card-effect{color:#6d5626;}
-.card.selected{outline:3px solid var(--gold-dark);outline-offset:1px;transform:translateY(-4px);box-shadow:0 12px 24px rgba(90,64,10,.45),0 0 0 5px rgba(212,175,55,.35);}
-.field .field-card.selected{transform:translateY(-50%);}
-  .card.eligible{outline:3px solid #3e8e4f;outline-offset:1px;}
-.card.selected.eligible{outline:3px solid var(--gold-dark);box-shadow:0 12px 24px rgba(90,64,10,.45),0 0 0 5px rgba(212,175,55,.4);}
-.card.ineligible{opacity:.55;filter:grayscale(.45);}
-.hand.dim .card{filter:saturate(.7);cursor:default;}
-.card.just-drawn{animation:drawnGlow 1.45s ease-out;}
-@keyframes drawnGlow{0%{box-shadow:0 0 0 4px rgba(212,175,55,.95),0 0 22px rgba(212,175,55,.9);}100%{box-shadow:inset 0 0 0 2px rgba(90,64,10,.6),inset 0 0 20px rgba(0,0,0,.3),0 3px 9px rgba(90,64,10,.3);}}
-
-/* 手札：ゴッドフィールド式に名前・効果文は出さず、攻（上）と防（下）の数字だけを大きく見せる。
-   属性と種類は防御できるかの判断に要るので小さく残す。名前・効果は長押しで確認できる */
-.hand .card{justify-content:space-between;padding:clamp(4px,calc(var(--cw,110px)*.08),10px) 4px;}
-.hand .card .cname,.hand .card .card-effect{display:none;}
-.hand .card .meta{font-size:clamp(.62rem,calc(var(--cw,110px)*.115),.95rem);}
-.hand .card .power{font-size:clamp(1rem,calc(var(--cw,110px)*.34),2.4rem);}
-.hand .card .power-bottom{min-width:72%;padding:3px 8px 4px;}
-/* 数字のない薬・交換は、属性と種類を中央に大きく出す */
-.hand .card:has(.power-top:empty):has(.power-bottom:empty) .meta{font-size:clamp(.85rem,calc(var(--cw,110px)*.15),1.2rem);}
-.hand .card:has(.power-top:empty):has(.power-bottom:empty) .attr-bg{opacity:.24;}
+/* LP：右下の◇ */
+.lp-diamond{
+  position:absolute;right:9%;bottom:8%;z-index:2;
+  width:calc(var(--cw,140px)*.18);height:calc(var(--cw,140px)*.18);
+  transform:rotate(45deg);
+  background:linear-gradient(135deg,rgba(255,253,246,.92),rgba(243,234,210,.85));
+  border:2px solid var(--gold2);
+  box-shadow:inset 0 0 0 2px rgba(255,253,246,.7),0 2px 7px rgba(90,64,10,.3);
+  display:flex;align-items:center;justify-content:center;
+}
+.lp-diamond span{
+  transform:rotate(-45deg);
+  font-family:"Cinzel",serif;font-weight:700;line-height:1;color:#1d2c47;
+  font-size:calc(var(--cw,140px)*.095);
+}

@@ -1,4 +1,5 @@
 /* assets/css/field.css — フィールド・中央のつなぎ目・攻撃/防御の銘板 */
+/* 背景画像は url("../images/…") のCSSファイル基準の相対パスで参照すること（JS経由のCSS変数は使わない。理由は index.html のコメント参照）。 */
 /* フィールド：参考イメージの神殿・柱・大理石の床そのもの（相手＝夜の神殿、自分＝白大理石の神殿） */
 .field{position:relative;flex:none;overflow:hidden;}
 .cpu-zone .field{
@@ -33,18 +34,27 @@
   content:"";position:absolute;inset:3px;border:1px solid rgba(122,94,40,.8);
   background:rgba(184,134,11,.35);
 }
-/* 攻撃／防御の合計：白大理石の銘板に月桂樹 */
+/* 攻撃／防御の合計：白大理石の銘板に月桂樹（従来の6割サイズ） */
 .field-total{
   position:absolute;right:12px;bottom:12px;z-index:30;pointer-events:none;display:none;
-  font-family:"Shippori Mincho",serif;font-size:1.15rem;font-weight:800;letter-spacing:.08em;color:var(--ink);
+  font-family:"Shippori Mincho",serif;font-size:.72rem;font-weight:800;letter-spacing:.08em;color:var(--ink);
   background:url("../images/plaque.png") center/100% 100% no-repeat;
-  min-width:min(196px,48vw);max-width:54vw;white-space:nowrap;text-align:center;padding:12px clamp(22px,6vw,42px);
-  filter:drop-shadow(0 4px 7px rgba(60,44,8,.35));
+  min-width:min(118px,30vw);max-width:36vw;white-space:nowrap;text-align:center;padding:7px clamp(14px,3.6vw,25px);
+  filter:drop-shadow(0 3px 5px rgba(60,44,8,.35));
 }
-.field-total b{font-family:"Cinzel",serif;font-size:1.95rem;color:var(--red);margin-left:7px;vertical-align:-3px;}
+.field-total b{font-family:"Cinzel",serif;font-size:1.18rem;color:var(--red);margin-left:5px;vertical-align:-2px;}
 .field-cards{position:absolute;inset:0;z-index:3;}
-.field .field-card{position:absolute;top:50%;transform:translateY(-50%);box-shadow:0 12px 24px rgba(40,30,6,.5);cursor:pointer;}
-.field .field-card.preview{outline:2px solid rgba(138,100,20,.8);outline-offset:2px;opacity:.94;}
+.field .field-card{position:absolute;top:50%;transform:translateY(-50%);cursor:pointer;}
+/* 相手の補充：裏面を補充される枚数ぶん重ねて見せる（自分の補充は手札の中に裏面が並ぶ） */
+.draw-backs{
+  position:absolute;top:10px;right:10px;z-index:25;height:56%;
+  display:none;align-items:flex-start;pointer-events:none;
+}
+.draw-backs.show{display:flex;}
+.draw-backs img{
+  height:100%;width:auto;display:block;border:2px solid var(--gold2);border-radius:5px;
+  box-shadow:0 6px 14px rgba(0,0,0,.5);background:#f4ecd8;
+}
 #youField.confirmable{cursor:pointer;animation:fieldPulse 1.2s ease-in-out infinite;}
 @keyframes fieldPulse{
   0%,100%{box-shadow:inset 0 0 34px rgba(184,134,11,.22);}

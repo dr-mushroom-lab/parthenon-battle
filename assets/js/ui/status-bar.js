@@ -1,5 +1,11 @@
-// パルテノン・バトル — 描画：HP/MP/LPの銘板と増減表示
+/*
+ * assets/js/ui/status-bar.js — HP/MP/LPと状態の表示・増減フロート
+ * classic script として index.html の順に読み込まれ、全ファイルでグローバルを共有する
+ * （ES module ではないので GitHub Pages でもそのまま動く）。
+ */
 "use strict";
+
+/* ============ 描画 ============ */
 function statsHTML(s){
   return '<span class="stat hp">HP<b>'+s.hp+'</b></span>'+
          '<span class="stat mp">MP<b>'+s.mp+'</b></span>'+

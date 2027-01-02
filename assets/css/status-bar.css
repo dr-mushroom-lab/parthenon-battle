@@ -1,4 +1,5 @@
 /* assets/css/status-bar.css — HP/MP/LP の銘板・状態表示・増減表示 */
+/* 背景画像は url("../images/…") のCSSファイル基準の相対パスで参照すること（JS経由のCSS変数は使わない。理由は index.html のコメント参照）。 */
 /* ゾーン：相手＝暗く沈んだ神殿、自分＝明るい大理石の神殿 */
 .zone{position:relative;flex:none;display:flex;flex-direction:column;gap:5px;}
 /* HP/MP/LP の銘板：相手は黒大理石、自分は白大理石。細い金の二重線と中央の菱形飾り */

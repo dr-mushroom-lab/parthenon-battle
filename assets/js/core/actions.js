@@ -1,5 +1,12 @@
-// パルテノン・バトル — 行動：攻撃・カード使用・薬・魔法の適用
+/*
+ * assets/js/core/actions.js — 攻撃・薬・魔法などカード使用の処理
+ * classic script として index.html の順に読み込まれ、全ファイルでグローバルを共有する
+ * （ES module ではないので GitHub Pages でもそのまま動く）。
+ */
 "use strict";
+
+/* ============ カード使用 ============ */
+/* 攻撃は攻カード1枚＋＋カード任意枚。＋単体では攻撃できない */
 function playAttack(side, main, plusCards){
   var cls = side===G.player?"you":"cpu";
   plusCards = plusCards||[];
@@ -96,5 +103,3 @@ function applyMagic(side,card){
   else if(e.kind==="lp"){ side.lp+=e.amount; log(sideName(side)+"のLPが"+e.amount+"増えたよ。",cls); }
   else if(e.kind==="draw"){ var d=drawCards(side,e.amount); log(sideName(side)+"はカードを"+d.length+"枚引いたよ。",cls); }
 }
-
-/* ============ 防御 ============ */

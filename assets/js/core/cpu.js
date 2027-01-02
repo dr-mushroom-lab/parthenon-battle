@@ -1,12 +1,10 @@
-// パルテノン・バトル — CPU：CPUのターンと行動
+/*
+ * assets/js/core/cpu.js — CPUの行動選択（攻撃・回復・交換など）
+ * classic script として index.html の順に読み込まれ、全ファイルでグローバルを共有する
+ * （ES module ではないので GitHub Pages でもそのまま動く）。
+ */
 "use strict";
-function cpuTurn(){
-  if(G.over) return;
-  clearFields(); /* 攻撃ターン終了時にフィールド表示を消去 */
-  if(!turnStartEffects(G.cpu)){ render(); return; }
-  render();
-  later(cpuAct, 550);
-}
+
 function cpuAct(){
   if(G.over) return;
   var cpu=G.cpu, you=G.player;
@@ -117,4 +115,3 @@ function cpuUseExchange(exchanges){
   }
   return false;
 }
-/* 授与：LP分の価値のカードを山札からランダムに（基本は大きいLPのカード優先） */

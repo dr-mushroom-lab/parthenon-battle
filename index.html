@@ -5,20 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
 <link rel="icon" href="data:," />
+<link rel="preload" as="image" href="assets/images/card-back.jpg" />
 <title>パルテノン・バトル</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Shippori+Mincho:wght@600;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
-<!--
-  パルテノン・バトル — 構成マップ
-  index.html            入口（このファイル）
-  assets/css/           見た目（base / status-bar / field / hand / card / feedback / modal / responsive）
-  assets/js/core/       処理（constants / deck / state / rules / scheduler / log / actions / defense / turn / cpu / exchange / game-over）
-  assets/js/ui/         描画（card / field / hand / status-bar / board / tooltip / toast / modal / exchange-modal）
-  assets/js/input/      入力（input.js）
-  assets/js/main.js     起動
-  assets/images/        画像（大理石・神殿・月桂樹など）
--->
+<!-- 背景画像は各CSSファイル（assets/css/）の中で url("../images/…") と
+     CSSファイル基準の相対パスで参照する（画像は assets/images/ 直下）。
+     以前はここのインラインスクリプトでCSS変数に絶対URLを設定していたが、
+     配信環境によっては効かず背景が消えたため、JSに依存しない形にした
+     （2027-01-02）。カード表示を変更するときもこの参照方法は変えないこと。 -->
+<!-- 見た目: オブジェクトごとに分けたCSS（読み込み順が元のカスケード順） -->
 <link rel="stylesheet" href="assets/css/base.css" />
 <link rel="stylesheet" href="assets/css/status-bar.css" />
 <link rel="stylesheet" href="assets/css/field.css" />
@@ -27,7 +24,6 @@
 <link rel="stylesheet" href="assets/css/feedback.css" />
 <link rel="stylesheet" href="assets/css/modal.css" />
 <link rel="stylesheet" href="assets/css/responsive.css" />
-
 </head>
 <body>
 <div class="wrap">
@@ -48,6 +44,7 @@
     <div class="field" id="cpuField">
       <span class="field-total"></span>
       <div class="field-cards"></div>
+      <div class="draw-backs" id="cpuDrawBacks" role="img"></div>
     </div>
   </section>
 
@@ -77,6 +74,19 @@
 </div>
 <div class="toast" id="toast" role="status"></div>
 <div class="tooltip" id="tooltip" role="status"></div>
+<!--
+  コードの置き場所（この index.html は入口だけ）:
+    assets/css/   … 見た目（base / status-bar / field / hand / card / feedback / modal / responsive）
+    assets/js/core/ … 処理（constants / deck / state / rules / scheduler / log / actions /
+                        defense / turn / cpu / exchange / game-over）
+    assets/js/ui/   … 描画（toast / status-bar / card / tooltip / field / hand / board /
+                        modal / exchange-modal）
+    assets/js/input/input.js … 入力（カード選択・フィールド確定・ボタン）
+    assets/js/main.js        … 起動
+  JSは classic script で全ファイルがグローバルを共有する。読み込み順を変えないこと
+  （main.js が最後）。静的ファイルだけなので GitHub Pages でもそのまま動く。
+-->
+<!-- 処理（core）: ルール・状態・デッキ・CPUなど -->
 <script src="assets/js/core/constants.js"></script>
 <script src="assets/js/core/deck.js"></script>
 <script src="assets/js/core/state.js"></script>
@@ -89,16 +99,19 @@
 <script src="assets/js/core/cpu.js"></script>
 <script src="assets/js/core/exchange.js"></script>
 <script src="assets/js/core/game-over.js"></script>
+<!-- 描画（ui）: カード・フィールド・手札・HP/MP/LPなどオブジェクトごと -->
+<script src="assets/js/ui/toast.js"></script>
+<script src="assets/js/ui/status-bar.js"></script>
 <script src="assets/js/ui/card.js"></script>
+<script src="assets/js/ui/tooltip.js"></script>
 <script src="assets/js/ui/field.js"></script>
 <script src="assets/js/ui/hand.js"></script>
-<script src="assets/js/ui/status-bar.js"></script>
 <script src="assets/js/ui/board.js"></script>
-<script src="assets/js/ui/tooltip.js"></script>
-<script src="assets/js/ui/toast.js"></script>
 <script src="assets/js/ui/modal.js"></script>
 <script src="assets/js/ui/exchange-modal.js"></script>
+<!-- 入力 -->
 <script src="assets/js/input/input.js"></script>
+<!-- 起動（最後に読み込む） -->
 <script src="assets/js/main.js"></script>
 </body>
 </html>

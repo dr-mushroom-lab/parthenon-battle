@@ -1,5 +1,11 @@
-// パルテノン・バトル — 防御：防御の解決
+/*
+ * assets/js/core/defense.js — CPUとプレイヤーの防御解決
+ * classic script として index.html の順に読み込まれ、全ファイルでグローバルを共有する
+ * （ES module ではないので GitHub Pages でもそのまま動く）。
+ */
 "use strict";
+
+/* ============ 防御 ============ */
 function cpuDefend(weapon,power){
   var eligible = G.cpu.hand.filter(function(c){ return isCombat(c) && c.def>0 && canDefend(c.attr,weapon.attr); });
   /* 防具を優先し、武器は攻撃に残したいので後回し */
@@ -44,5 +50,3 @@ function resolvePlayerDefense(){
   G.phase="resolve"; render(); /* 防御の結果を見せてからフィールドを消す */
   later(startPlayerTurn, 1450);
 }
-
-/* ============ ターン進行 ============ */

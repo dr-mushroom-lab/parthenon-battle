@@ -1,5 +1,21 @@
-// パルテノン・バトル — 入力：カードのタップ・フィールド確定とボタン類の結線
+/*
+ * assets/js/input/input.js — カード選択とフィールド確定の入力・ボタン配線
+ * classic script として index.html の順に読み込まれ、全ファイルでグローバルを共有する
+ * （ES module ではないので GitHub Pages でもそのまま動く）。
+ */
 "use strict";
+
+function selectedCard(){
+  for(var i=0;i<G.player.hand.length;i++) if(G.player.hand[i].id===G.selectedId) return G.player.hand[i];
+  return null;
+}
+function defenseSum(){
+  var sum = G.player.defBuff;
+  G.player.hand.forEach(function(c){ if(G.defenseSel[c.id]) sum += c.def; });
+  return sum;
+}
+
+/* ============ 入力 ============ */
 function onCardClick(card){
   if(Date.now() < suppressClickUntil) return;
   if(G.over) return;
@@ -83,6 +99,3 @@ document.getElementById("cpuField").addEventListener("click", function(){
 document.getElementById("restartBtn").addEventListener("click", function(){ closeModal(); newGame(); });
 document.getElementById("rulesBtn").addEventListener("click", function(){ showRules(false); });
 document.getElementById("logBtn").addEventListener("click", function(){ showLog(); });
-
-/* ============ カード使用 ============ */
-/* 攻撃は攻カード1枚＋＋カード任意枚。＋単体では攻撃できない */

@@ -1,5 +1,11 @@
-// パルテノン・バトル — ターン進行：ターンの開始・終了とカード付与
+/*
+ * assets/js/core/turn.js — ターン開始効果・ターン交代
+ * classic script として index.html の順に読み込まれ、全ファイルでグローバルを共有する
+ * （ES module ではないので GitHub Pages でもそのまま動く）。
+ */
 "use strict";
+
+/* ============ ターン進行 ============ */
 function turnStartEffects(side){
   var foe = other(side), cls = side===G.player?"you":"cpu";
   if(side.avatar){
@@ -29,20 +35,10 @@ function startPlayerTurn(){
   setBanner("あなたのターン（"+G.turn+"ターン目）","good");
   render();
 }
-function grantCards(side, budget){
-  var remaining=budget, got=[];
-  while(remaining>0 && side.hand.length<20){
-    var candidates=G.deck.filter(function(c){return c.lp<=remaining;});
-    if(!candidates.length) break;
-    var maxLp=Math.max.apply(null,candidates.map(function(c){return c.lp;}));
-    var pool=candidates.filter(function(c){return c.lp>=Math.max(1,maxLp-1);});
-    var pick=pool[Math.floor(Math.random()*pool.length)];
-    G.deck.splice(G.deck.indexOf(pick),1);
-    side.hand.push(pick); sortHand(side); got.push(pick); remaining-=pick.lp;
-  }
-  var spent=budget-remaining;
-  side.lp-=spent;
-  return {cards:got, spent:spent};
+function cpuTurn(){
+  if(G.over) return;
+  clearFields(); /* 攻撃ターン終了時にフィールド表示を消去 */
+  if(!turnStartEffects(G.cpu)){ render(); return; }
+  render();
+  later(cpuAct, 550);
 }
-
-/* ============ 交換カード（プレイヤー用モーダル） ============ */

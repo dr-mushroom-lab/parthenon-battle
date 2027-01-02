@@ -1,5 +1,10 @@
-// パルテノン・バトル — デッキ：カード生成（仮カード・全200枚）とシャッフル
+/*
+ * assets/js/core/deck.js — カード生成（全200枚）とシャッフル
+ * classic script として index.html の順に読み込まれ、全ファイルでグローバルを共有する
+ * （ES module ではないので GitHub Pages でもそのまま動く）。
+ */
 "use strict";
+
 var uid = 0;
 /* カードは攻撃・防御・LPを別々のパラメータで持つ（＋カードは防御0） */
 function mk(type, attr, name, atk, def, lp, desc, effect){
@@ -22,30 +27,29 @@ function buildDeck(){
   var wDef = [1,1,2,2,3,3];
   attrs.forEach(function(a){
     for(var i=0;i<6;i++){
-      var p = wPow[i], tag = null, desc = ATTR[a].name+"属性の攻撃。"+ATTR[DEFENSE_FOR[a]].name+"の防具でしか防げない。";
-      if(i===4){ tag="poison"; desc += " 当たると相手を毒にする。"; }
-      if(i===5){ tag="lpscale"; desc += " 攻撃力に自分のLP÷3（切り捨て）を加える。"; }
+      /* descはカード固有の効果だけ。属性の防御ルール等は遊び方で説明するので入れない */
+      var p = wPow[i], tag = null, desc = "";
+      if(i===4){ tag="poison"; desc = "当たると相手を毒にする。"; }
+      if(i===5){ tag="lpscale"; desc = "攻撃力に自分のLP÷3（切り捨て）を加える。"; }
       deck.push(mk("weapon", a, wPre[a][i%4]+wSuf[i], p, wDef[i], lpOf(p), desc, tag?{kind:tag}:null));
     }
     [4,6].forEach(function(v,i){
-      deck.push(mk("plus", a, wPre[a][i]+(i?"の追撃":"の加護"), v, 0, lpOf(v+1),
-        "攻カードと一緒に使って攻撃力+"+v+"。単体では攻撃できない。防御0。", null));
+      deck.push(mk("plus", a, wPre[a][i]+(i?"の追撃":"の加護"), v, 0, lpOf(v+1), "", null));
     });
   });
   var nwName = ["破魔の弓","神楽の剣","注連縄の槍","御幣の刃","鈴の槌","木刀","竹槍","石斧","鉄扇","薙刀","小太刀","長巻","手裏剣","鎖鎌","棍棒","投石"];
   var nwPow = [3,4,5,5,6,6,7,7,8,8,9,9,10,10,11,12];
   var nwCount = 0;
   for(var r=0;r<2 && nwCount<22;r++) for(var j=0;j<16 && nwCount<22;j++){
-    var p2 = nwPow[j], tag2 = null, d2 = "無属性の攻撃。どの防具でも防げる。";
-    if(r===0 && j===10){ tag2="poison"; d2 += " 当たると相手を毒にする。"; }
-    if(r===1 && j===5){ tag2="lpscale"; d2 += " 攻撃力に自分のLP÷3（切り捨て）を加える。"; }
+    var p2 = nwPow[j], tag2 = null, d2 = "";
+    if(r===0 && j===10){ tag2="poison"; d2 = "当たると相手を毒にする。"; }
+    if(r===1 && j===5){ tag2="lpscale"; d2 = "攻撃力に自分のLP÷3（切り捨て）を加える。"; }
     deck.push(mk("weapon","none", nwName[j]+(r?"・改":""), p2, Math.max(0,Math.round(p2/4)), lpOf(p2), d2, tag2?{kind:tag2}:null));
     nwCount++;
   }
   var npName = ["神楽の追撃","御幣の加護","鈴の追撃","注連縄の加護","破魔の追撃","神棚の加護","御守りの追撃","結界の加護","清めの追撃","運気の加護"];
   [2,3,3,4,4,5,5,6,3,4].forEach(function(v,i){
-    deck.push(mk("plus","none", npName[i], v, 0, lpOf(v+1),
-      "攻カードと一緒に使って攻撃力+"+v+"。単体では攻撃できない。防御0。", null));
+    deck.push(mk("plus","none", npName[i], v, 0, lpOf(v+1), "", null));
   });
   var aPre = {fire:["炎壁","火除け","灼熱"], water:["水壁","清流","蒼波"],
               wood:["木壁","若葉","大樹"], light:["光壁","聖光","日輪"],
@@ -55,16 +59,13 @@ function buildDeck(){
   attrs.forEach(function(a){
     for(var i=0;i<7;i++){
       var p = aPow[i];
-      var beats = Object.keys(DEFENSE_FOR).filter(function(k){return DEFENSE_FOR[k]===a;})[0];
-      deck.push(mk("armor", a, aPre[a][i%3]+aSuf[i], 0, p, lpOf(p),
-        ATTR[beats].name+"の攻撃と無属性の攻撃を防げる。", null));
+      deck.push(mk("armor", a, aPre[a][i%3]+aSuf[i], 0, p, lpOf(p), "", null));
     }
   });
   var naName = ["木の盾","革の鎧","鉄の盾","竹の笠","藁の蓑","銅の鏡","石の盾","布の羽織","鉄の鎧","大盾","結界札","守り鈴","注連縄","御守り","板の盾","鎖帷子","神棚の扉"];
   var naPow = [2,3,3,4,4,5,5,5,6,6,7,7,8,8,9,10,11];
   for(var k=0;k<17;k++){
-    deck.push(mk("armor","none", naName[k], 0, naPow[k], lpOf(naPow[k]),
-      "無属性の攻撃だけ防げる。属性攻撃は防げない。", null));
+    deck.push(mk("armor","none", naName[k], 0, naPow[k], lpOf(naPow[k]), "", null));
   }
   /* 薬 35枚 */
   var meds = [];
@@ -92,7 +93,8 @@ function buildDeck(){
     ["神託",3,{kind:"draw",amount:2},"カードを2枚引く。"],
     ["天罰",9,{kind:"dmg",amount:13},"相手に13ダメージ（防げない）。"]
   ];
-  magics.forEach(function(m){ deck.push(mk("magic","none",m[0],0,0,7,m[3]+" 使っても手札に残る。MP"+m[1]+"消費。",{kind:m[2].kind,amount:m[2].amount,cost:m[1]})); });
+  /* MP消費は□に表示するのでdescには入れない */
+  magics.forEach(function(m){ deck.push(mk("magic","none",m[0],0,0,7,m[3]+" 使っても手札に残る。",{kind:m[2].kind,amount:m[2].amount,cost:m[1]})); });
   /* 交換 24枚 */
   var ex = [
     ["変換",5,{kind:"convert"},"HP・MP・LPを1:1で変換する。"],
@@ -112,5 +114,3 @@ function buildDeck(){
   return deck;
 }
 function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; } return a; }
-
-/* ============ 状態 ============ */

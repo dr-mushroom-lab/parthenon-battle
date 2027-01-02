@@ -9,7 +9,7 @@ var suppressClickUntil = 0;
 function showTooltip(btn,card){
   var tip = document.getElementById("tooltip");
   var eff = effectText(card);
-  tip.innerHTML = "<b>"+esc(card.name)+"</b>"+(card.lp>0 ? "｜LP "+card.lp : "")+(eff ? "｜"+esc(eff) : "");
+  tip.innerHTML = "<b>"+esc(card.name)+"</b>（"+ATTR[card.attr].name+"・"+TYPE_NAME[card.type]+"）"+(card.lp>0 ? "｜LP "+card.lp : "")+(eff ? "｜"+esc(eff) : "");
   var r = btn.getBoundingClientRect();
   var x = Math.max(96, Math.min(window.innerWidth-96, r.left+r.width/2));
   tip.style.left = x+"px";

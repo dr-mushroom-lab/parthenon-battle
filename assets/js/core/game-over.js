@@ -1,5 +1,10 @@
-// パルテノン・バトル — 終了判定：勝敗の判定
+/*
+ * assets/js/core/game-over.js — 勝敗判定と結果モーダル
+ * classic script として index.html の順に読み込まれ、全ファイルでグローバルを共有する
+ * （ES module ではないので GitHub Pages でもそのまま動く）。
+ */
 "use strict";
+
 function checkOver(){
   if(G.over) return true;
   if(G.cpu.hp<=0 || G.player.hp<=0){
@@ -22,5 +27,3 @@ function checkOver(){
   }
   return false;
 }
-
-/* ============ 起動 ============ */

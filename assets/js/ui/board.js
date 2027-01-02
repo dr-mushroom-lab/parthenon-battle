@@ -1,5 +1,27 @@
-// パルテノン・バトル — 描画：盤面全体の再描画
+/*
+ * assets/js/ui/board.js — 盤面全体の再描画（状態・手札・フィールド）
+ * classic script として index.html の順に読み込まれ、全ファイルでグローバルを共有する
+ * （ES module ではないので GitHub Pages でもそのまま動く）。
+ */
 "use strict";
+
+/* 相手の補充：裏面を補充される枚数ぶん、相手フィールドの右上に重ねて見せる */
+function renderDrawBacks(){
+  var tray = document.getElementById("cpuDrawBacks");
+  if(!tray) return;
+  var count = G.drawBacks.cpu;
+  tray.innerHTML = "";
+  tray.classList.toggle("show", count>0);
+  tray.setAttribute("aria-label", count>0 ? "相手に補充されるカード"+count+"枚（裏面）" : "");
+  var overlap = count<=3 ? 14 : count<=6 ? 26 : 36;
+  for(var i=0;i<count;i++){
+    var img = document.createElement("img");
+    img.src = "assets/images/card-back.jpg";
+    img.alt = "";
+    if(i>0) img.style.marginLeft = "-"+overlap+"px";
+    tray.appendChild(img);
+  }
+}
 function render(){
   spawnDeltas("cpu",G.cpu,"cpuPanel");
   spawnDeltas("player",G.player,"youPanel");
@@ -17,21 +39,32 @@ function render(){
   handEl.innerHTML = "";
   G.player.hand.forEach(function(card){
     var b = document.createElement("button");
-    b.type="button"; b.className="card "+card.type; b.dataset.id=card.id; b.dataset.attr=card.attr;
+    b.type="button"; b.dataset.id=card.id; b.dataset.attr=card.attr;
     b.style.setProperty("--attr", ATTR[card.attr].color);
-    b.setAttribute("aria-label", card.name+"（"+ATTR[card.attr].name+"属性・"+TYPE_NAME[card.type]+"）");
+    if(G.drawBacks.you.indexOf(card.id)>=0){
+      /* 補充前：裏面で枚数だけ見せ、表になるまで選べない */
+      b.className="card card-back";
+      b.disabled=true;
+      b.setAttribute("aria-label","補充されるカード（裏面）");
+      b.innerHTML='<img src="assets/images/card-back.jpg" alt="">';
+      handEl.appendChild(b);
+      return;
+    }
+    b.className="card "+card.type;
+    b.setAttribute("aria-label", card.name+"（"+ATTR[card.attr].name+"属性・"+TYPE_NAME[card.type]+"・LP"+card.lp+"）");
     if(G.phase==="defense" && G.pending){
       if(isCombat(card) && card.def>0 && canDefend(card.attr,G.pending.attr)) b.classList.add("eligible");
       else b.classList.add("ineligible");
       if(G.defenseSel[card.id]) b.classList.add("selected");
     } else if(G.selectedId===card.id || G.attackOrder.indexOf(card.id)>=0) b.classList.add("selected");
     if(G.justDrawn.indexOf(card.id)>=0) b.classList.add("just-drawn");
-    fillCardEl(b, card, topLabel(G.player,card), bottomLabel(card), "");
+    fillCardEl(b, card, topLabel(G.player,card), bottomLabel(card), "", "hand");
     b.addEventListener("click", function(){ onCardClick(card); });
     attachLongPress(b,card);
     handEl.appendChild(b);
   });
   layoutHand();
+  renderDrawBacks();
   renderFields();
 }
 window.addEventListener("resize", function(){ if(G){ layoutHand(); layoutFields(); } });

@@ -1,5 +1,5 @@
-/* assets/css/hand.css — 手札の置き場・月桂樹 */
-/* 手札：細い金の二重線の下、両脇に月桂樹を置いて大理石の上に並ぶ */
+/* assets/css/hand.css — 手札の置き場・月桂樹・重なり */
+/* 手札：カードの大きさは枚数で変えず、収まらないときは右のカードが上になるよう少しずつ重ねる */
 .hand-wrap{position:relative;flex:1;min-height:0;display:flex;padding:0 2px;}
 .hand-laurel{
   position:absolute;bottom:0;left:-2px;height:min(52%,140px);width:auto;z-index:0;
@@ -7,6 +7,20 @@
 }
 .hand-laurel.flip{left:auto;right:-7px;transform:scaleX(-1);}
 .hand{
-  position:relative;z-index:1;flex:1;min-height:0;display:grid;gap:8px;align-content:center;justify-content:center;
-  padding:6px 0 2px;overflow:hidden;
+  position:relative;z-index:1;flex:1;min-height:0;
+  padding:6px 0 2px;overflow:visible;
+}
+.hand .card{
+  position:absolute;top:50%;transform:translateY(-50%);
+}
+/* 選択中は少し上にずらすだけ。z-indexは上げない（右隣が上に重なったまま
+   タップできるようにするため）。選択の強調は .card.selected の枠線で行う */
+.hand .card.selected{
+  transform:translateY(calc(-50% - 9px));
+}
+.hand .card:focus-visible{
+  outline:3px solid var(--gold-dark);outline-offset:1px;
+}
+@media (hover:hover){
+  .hand .card:not(.selected):hover{transform:translateY(calc(-50% - 4px));}
 }

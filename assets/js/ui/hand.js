@@ -1,42 +1,38 @@
-// パルテノン・バトル — 描画：手札の表示と選択状態
+/*
+ * assets/js/ui/hand.js — 手札の配置計算（大きさ固定・右が上になる重なり）
+ * classic script として index.html の順に読み込まれ、全ファイルでグローバルを共有する
+ * （ES module ではないので GitHub Pages でもそのまま動く）。
+ */
 "use strict";
-function attackSelection(){
-  var main = G.attackMainId ? handCard(G.player,G.attackMainId) : null;
-  var plus = G.attackPlusIds.map(function(id){ return handCard(G.player,id); }).filter(Boolean);
-  var ordered = G.attackOrder.map(function(id){ return handCard(G.player,id); }).filter(Boolean);
-  return {main:main, plus:plus, ordered:ordered};
-}
+
+/*
+ * カードの大きさは手札の枚数では変えない。
+ * 横に収まらないときは少しずつ重ね、右側のカードが上・左側が下になる
+ * （○／□は左側にあるので、重なっても数字は見える）。
+ */
 function layoutHand(){
   var handEl = document.getElementById("hand");
-  var count = handEl.children.length;
+  var cards = handEl.children;
+  var count = cards.length;
   if(!count) return;
-  var W = handEl.clientWidth, H = handEl.clientHeight - 12; /* 上下の余白ぶん。枠に被らないよう必ず収める */
+  var W = handEl.clientWidth, H = handEl.clientHeight;
   if(W < 10 || H < 10) return;
-  var gap = W < 520 ? 5 : 6;
-  var target = W >= 700 ? 165 : 140;
-  var ratio = 1.38;
-  var best = null;
-  for(var cols = Math.min(3,count); cols <= count; cols++){
-    var rows = Math.ceil(count/cols);
-    var cardW = Math.min(target, (W-gap*(cols-1))/cols, (H-gap*(rows-1))/(rows*ratio));
-    var fill = (cols*cardW+gap*(cols-1))/W;
-    var score = cardW - rows*9 + fill*6; /* 段数を減らす配置を優先 */
-    if(!best || score > best.score) best = {cols:cols, cardW:cardW, score:score};
+  var ratio = 4/6; /* カードの横／縦＝4:6（全て同じ長方形。フィールド左側の画像も同じ比率） */
+  var cardW = Math.min(150, W*0.34);
+  var cardH = cardW/ratio;
+  var maxH = H-14;
+  if(cardH > maxH){ cardH = maxH; cardW = cardH*ratio; }
+  handEl.style.setProperty("--cw", cardW+"px");
+  var gap = 8;
+  var step = cardW+gap;
+  if(count > 1 && count*cardW+(count-1)*gap > W){
+    step = (W-cardW)/(count-1); /* 収まるまで重なりを深くする（大きさはそのまま） */
   }
-  if(!best) best = {cols:count, cardW:Math.min((W-gap*(count-1))/count, H/ratio)};
-  handEl.style.gridTemplateColumns = "repeat("+best.cols+","+best.cardW+"px)";
-  handEl.style.gridAutoRows = (best.cardW*ratio)+"px";
-  handEl.style.gap = gap+"px";
-  handEl.style.setProperty("--cw", best.cardW+"px");
+  var startX = (W-(cardW+step*(count-1)))/2;
+  for(var i=0;i<count;i++){
+    cards[i].style.width = cardW+"px";
+    cards[i].style.height = cardH+"px";
+    cards[i].style.left = (startX+i*step)+"px";
+    cards[i].style.zIndex = i+1; /* 右側のカードが上 */
+  }
 }
-function selectedCard(){
-  for(var i=0;i<G.player.hand.length;i++) if(G.player.hand[i].id===G.selectedId) return G.player.hand[i];
-  return null;
-}
-function defenseSum(){
-  var sum = G.player.defBuff;
-  G.player.hand.forEach(function(c){ if(G.defenseSel[c.id]) sum += c.def; });
-  return sum;
-}
-
-/* ============ 入力 ============ */

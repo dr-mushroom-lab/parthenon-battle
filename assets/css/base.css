@@ -1,4 +1,7 @@
-/* assets/css/base.css — 全体の地・額縁・タイトル・上部ボタン */
+/* assets/css/base.css — 全体の地・額縁・タイトル・上部ボタン
+   背景画像はこのCSSファイル（assets/css/）基準の相対パス url("../images/…") で書くこと。
+   画像は assets/ 直下にあるので ../ が要る。JSでCSS変数を設定する方式は
+   配信環境によって効かず背景が消えたため使わない（2027-01-02）。 */
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 :root{
   --ink:#3a2c14; --sub:#7a683f; --gold:#b8860b; --gold2:#d4af37; --gold-dark:#8a6414;

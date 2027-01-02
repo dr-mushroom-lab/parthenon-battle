@@ -1,5 +1,11 @@
-// パルテノン・バトル — 定数：属性・防御相性・種別名・化身の一覧
+/*
+ * assets/js/core/constants.js — 属性・分類・化身などの基本データ
+ * classic script として index.html の順に読み込まれ、全ファイルでグローバルを共有する
+ * （ES module ではないので GitHub Pages でもそのまま動く）。
+ */
 "use strict";
+
+/* ============ 基本データ ============ */
 var ATTR = {
   fire:{name:"火",color:"#e4572e"}, water:{name:"水",color:"#3d8bfd"},
   wood:{name:"木",color:"#4caf6d"}, light:{name:"光",color:"#f2c94c"},
