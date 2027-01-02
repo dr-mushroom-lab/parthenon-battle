@@ -8,8 +8,9 @@
 /*
  * 授与：LP分の価値のカードをテーブルからランダムに（基本は大きいLPのカード優先。
  * テーブルは減らず、同じカードが複数枚出ることもある）。
- * planGrant は抽選だけを行い手札・LPを変えない（CPUがもらうカードを
- * 1枚ずつ表示しながら手札へ入れるため）。handLength は抽選時点の手札枚数で、
+ * planGrant は抽選だけを行い手札・LPを変えない（プレイヤーもCPUも、
+ * もらうカードを1枚ずつフィールドに表示しながら手札へ入れ、
+ * LPもそのカードの分ずつ払うため）。handLength は抽選時点の手札枚数で、
  * 手札上限20枚までの分だけ引く。
  */
 function planGrant(budget, handLength){
@@ -23,11 +24,4 @@ function planGrant(budget, handLength){
     got.push(pick); remaining-=pick.lp;
   }
   return {cards:got, spent:budget-remaining};
-}
-function grantCards(side, budget){
-  var got = planGrant(budget, side.hand.length);
-  got.cards.forEach(function(c){ side.hand.push(c); });
-  sortHand(side);
-  side.lp -= got.spent;
-  return got;
 }

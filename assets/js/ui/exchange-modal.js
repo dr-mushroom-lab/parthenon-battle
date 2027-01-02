@@ -92,11 +92,50 @@ function modalGrant(card){
     document.getElementById("plus").onclick=function(){ amount++; draw(); };
     document.getElementById("cancelBtn").onclick=closeModal;
     document.getElementById("okBtn").onclick=function(){
-      var got=grantCards(G.player,amount);
+      /*
+       * 抽選だけ先に行い、授与の札→もらったカードの順にフィールドへ
+       * 1枚ずつ表示する（もらったカードは長く見せてから次へ）。
+       * 手札への追加とLPの支払いは、そのカードが表示されるタイミングで
+       * 1枚分ずつ適用する。抽選時の手札枚数は従来どおり授与の札を
+       * 含めた枚数で数えるので、もらえる枚数とLPの支払いは変わらない。
+       * 表示中は phase="resolve" で入力を受け付けず、全部見せてから
+       * 補充して相手のターンへ進む。
+       */
+      var got=planGrant(amount, G.player.hand.length);
       if(!got.cards.length){ closeModal(); setBanner("もらえるカードがなかったよ","danger"); render(); return; }
-      var names=got.cards.map(function(c){return "「"+esc(c.name)+"」(LP"+c.lp+")";}).join("、");
-      log("<b>あなた</b>は「授与の札」でLP"+got.spent+"を使い、"+names+" をもらったよ。","you");
-      finishExchange(card,"授与でカード"+got.cards.length+"枚をもらったよ！ 相手のターン。",got.cards.map(function(c){return fieldEntry(c,{side:G.player});}));
+      closeModal();
+      G.phase="resolve";
+      G.selectedId=null; G.attackMainId=null; G.attackPlusIds=[]; G.attackOrder=[];
+      var grantEntries=[];
+      var grantSteps=[function(){
+        removeFromHand(G.player,card);
+        var entry = fieldEntry(card,{side:G.player});
+        entry.fresh = true;
+        grantEntries.push(entry);
+        G.fieldYou = grantEntries.slice();
+        G.fieldTotals.you = null;
+        render();
+      }].concat(got.cards.map(function(c){
+        var step = function(){
+          G.player.hand.push(c); sortHand(G.player);
+          G.player.lp -= c.lp; /* もらったカードのLP分ずつ減っていく */
+          var entry = fieldEntry(c,{side:G.player});
+          entry.fresh = true;
+          grantEntries.push(entry);
+          G.fieldYou = grantEntries.slice();
+          render();
+        };
+        step.waitMs = GRANT_REVEAL_MS;
+        return step;
+      }));
+      revealSteps(grantSteps, function(){
+        drawCards(G.player,1); /* 交換カードを使った枚数分を補充 */
+        var names=got.cards.map(function(c){return "「"+esc(c.name)+"」(LP"+c.lp+")";}).join("、");
+        log("<b>あなた</b>は「授与の札」でLP"+got.spent+"を使い、"+names+" をもらったよ。","you");
+        setBanner("授与でカード"+got.cards.length+"枚をもらったよ！ 相手のターン。","good");
+        if(checkOver()){ render(); return; }
+        endPlayerTurn(); /* フィールドのカードを見せてから相手のターンへ */
+      });
     };
   }
   draw();

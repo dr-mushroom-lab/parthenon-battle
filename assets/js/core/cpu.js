@@ -83,8 +83,9 @@ function cpuUseExchange(exchanges){
       /* 交換カードを手札から出したあとの枚数で抽選し、表示しながら手札へ入れる */
       var got=planGrant(spend, cpu.hand.length-1);
       var grantEntries=[];
+      /* 授与の札自体は通常間隔、もらったカードは1枚ずつ長く見せてから次へ */
       var grantSteps=[exchangeStep(card,grantEntries)].concat(got.cards.map(function(c){
-        return function(){
+        var step = function(){
           cpu.hand.push(c); sortHand(cpu);
           cpu.lp -= c.lp; /* もらったカードのLP分ずつ減っていく */
           var entry = fieldEntry(c,{side:cpu});
@@ -93,6 +94,8 @@ function cpuUseExchange(exchanges){
           G.fieldCpu = grantEntries.slice();
           render();
         };
+        step.waitMs = GRANT_REVEAL_MS;
+        return step;
       }));
       revealSteps(grantSteps, finish(
         "<b>相手</b>は「授与の札」でLP"+got.spent+"をカード"+got.cards.length+"枚に交換したよ。",
