@@ -12,25 +12,46 @@ function playAttack(side, main, plusCards){
   plusCards = plusCards||[];
   var power = weaponPower(side,main,plusCards);
   var used = [main].concat(plusCards);
-  used.forEach(function(c){ removeFromHand(side,c); discard(c); });
-  side.atkBuff = 0;
   var names = used.map(function(c){ return "「"+esc(c.name)+"」"; }).join("");
-  log("<b>"+sideName(side)+"</b>の攻撃！"+names+"（"+ATTR[main.attr].name+"属性・攻撃"+power+"）",cls);
   if(side===G.player){
+    used.forEach(function(c){ removeFromHand(side,c); });
+    side.atkBuff = 0;
+    log("<b>"+sideName(side)+"</b>の攻撃！"+names+"（"+ATTR[main.attr].name+"属性・攻撃"+power+"）",cls);
     G.attackMainId=null; G.attackPlusIds=[]; G.attackOrder=[];
     G.fieldYou = attackEntries(side,main,plusCards); G.fieldTotals.you=null;
-    cpuDefend(main,power);
-    drawCards(side,used.length); /* 使った枚数分を補充 */
-    if(checkOver()) return;
-    endPlayerTurn();
+    /* CPUの防御カードが1枚ずつ表示され終わってから、補充・勝敗判定・ターン交代 */
+    cpuDefend(main,power,function(){
+      drawCards(side,used.length); /* 使った枚数分を補充 */
+      if(checkOver()){ render(); return; }
+      endPlayerTurn();
+    });
   } else {
-    G.fieldCpu = attackEntries(side,main,plusCards); G.fieldTotals.cpu=null;
+    /*
+     * CPUの攻撃：攻カード→＋カードの順に1枚ずつ表示し、攻撃の合計も
+     * 1枚ごとに増えていく。全部出てから防御フェーズに入る
+     * （表示中は phase="cpu" のままで防御の入力は受け付けない）。
+     */
+    var entries = attackEntries(side,main,plusCards);
+    G.fieldCpu = []; G.fieldTotals.cpu=null;
     G.fieldYou = []; G.fieldTotals.you=null;
-    G.pending = {name:main.name, attr:main.attr, power:power, usedCount:used.length,
-                 poison: main.effect && main.effect.kind==="poison"};
-    G.defenseSel = {}; G.defenseOrder = []; G.phase="defense";
-    setBanner("相手の攻撃！ 攻撃"+power,"");
-    render();
+    G.phase = "cpu";
+    var steps = entries.map(function(entry,i){
+      return function(){
+        if(i===0) side.atkBuff = 0; /* 攻撃バフは攻カードに含めて消費 */
+        removeFromHand(side,used[i]);
+        entry.fresh = true;
+        G.fieldCpu = entries.slice(0,i+1);
+        render();
+      };
+    });
+    revealSteps(steps, function(){
+      log("<b>"+sideName(side)+"</b>の攻撃！"+names+"（"+ATTR[main.attr].name+"属性・攻撃"+power+"）",cls);
+      G.pending = {name:main.name, attr:main.attr, power:power, usedCount:used.length,
+                   poison: main.effect && main.effect.kind==="poison"};
+      G.defenseSel = {}; G.defenseOrder = []; G.phase="defense";
+      setBanner("相手の攻撃！ 攻撃"+power,"");
+      render();
+    });
   }
 }
 function playCard(side, card){
@@ -38,11 +59,37 @@ function playCard(side, card){
   if(card.type==="weapon"){ playAttack(side,card,[]); return; }
   if(card.type==="plus") return; /* ＋単体では使えない */
   if(card.type==="medicine"){
-    removeFromHand(side,card); discard(card);
+    if(side===G.cpu){
+      /* CPUの薬：カードを表示してから効果を適用（召喚は化身も続けて1枚表示） */
+      var medEntry = fieldEntry(card,{side:side});
+      var medSteps = [function(){
+        removeFromHand(side,card);
+        medEntry.fresh = true;
+        G.fieldCpu = [medEntry];
+        render();
+      }];
+      if(card.effect.kind==="summon"){
+        medSteps.push(function(){
+          applyMedicine(side,card);
+          var avEntry = fieldEntry(avatarCard(side.avatar),{side:side,effect:effectText(avatarCard(side.avatar))});
+          avEntry.fresh = true;
+          G.fieldCpu = [medEntry,avEntry];
+          render();
+        });
+      }
+      revealSteps(medSteps, function(){
+        if(card.effect.kind!=="summon") applyMedicine(side,card);
+        drawCards(side,1);
+        if(checkOver()){ render(); return; }
+        afterAction(side);
+      });
+      return;
+    }
+    removeFromHand(side,card);
     applyMedicine(side,card);
     var medEntries = [fieldEntry(card,{side:side})];
     if(card.effect.kind==="summon" && side.avatar) medEntries.push(fieldEntry(avatarCard(side.avatar),{side:side,effect:effectText(avatarCard(side.avatar))}));
-    if(side===G.player) G.fieldYou = medEntries; else G.fieldCpu = medEntries;
+    G.fieldYou = medEntries;
     drawCards(side,1);
     if(checkOver()) return;
     afterAction(side);
@@ -50,10 +97,29 @@ function playCard(side, card){
   }
   if(card.type==="magic"){
     if(side.mp < card.effect.cost) return;
+    if(side===G.cpu){
+      /* CPUの魔法：カードを表示してからMP消費と効果を適用（カードは手札に残る） */
+      var magicEntry = fieldEntry(card,{side:side});
+      revealSteps([function(){
+        magicEntry.fresh = true;
+        G.fieldCpu = [magicEntry];
+        render();
+      }], function(){
+        side.mp -= card.effect.cost;
+        log("<b>"+sideName(side)+"</b>は魔法「"+esc(card.name)+"」を使ったよ（MP-"+card.effect.cost+"、カードは手札に残る）。",cls);
+        applyMagic(side,card);
+        drawCards(side,1); /* 魔法は手札に残るが、手札を使用したので1枚補充 */
+        clampStats(side); clampStats(foe);
+        if(checkOver()){ render(); return; }
+        afterAction(side);
+      });
+      return;
+    }
     side.mp -= card.effect.cost;
     log("<b>"+sideName(side)+"</b>は魔法「"+esc(card.name)+"」を使ったよ（MP-"+card.effect.cost+"、カードは手札に残る）。",cls);
     applyMagic(side,card);
-    if(side===G.player) G.fieldYou = [fieldEntry(card,{side:side})]; else G.fieldCpu = [fieldEntry(card,{side:side})];
+    G.fieldYou = [fieldEntry(card,{side:side})];
+    drawCards(side,1); /* 魔法は手札に残るが、手札を使用したので1枚補充 */
     clampStats(side); clampStats(foe);
     if(checkOver()) return;
     afterAction(side);

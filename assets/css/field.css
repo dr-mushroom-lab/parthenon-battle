@@ -45,6 +45,15 @@
 .field-total b{font-family:"Cinzel",serif;font-size:1.18rem;color:var(--red);margin-left:5px;vertical-align:-2px;}
 .field-cards{position:absolute;inset:0;z-index:3;}
 .field .field-card{position:absolute;top:50%;transform:translateY(-50%);cursor:pointer;}
+/* 相手が1枚ずつ出すカードの出現（今出た1枚だけ。既に出ているカードは動かない） */
+.field .field-card.reveal-in{animation:cardRevealIn .38s ease-out;}
+@keyframes cardRevealIn{
+  0%{opacity:0;transform:translateY(-36%) scale(.92);}
+  100%{opacity:1;transform:translateY(-50%) scale(1);}
+}
+@media (prefers-reduced-motion: reduce){
+  .field .field-card.reveal-in{animation:none;}
+}
 /* 相手の補充：裏面を補充される枚数ぶん重ねて見せる（自分の補充は手札の中に裏面が並ぶ） */
 .draw-backs{
   position:absolute;top:10px;right:10px;z-index:25;height:56%;

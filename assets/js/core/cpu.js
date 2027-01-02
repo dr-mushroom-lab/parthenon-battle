@@ -48,68 +48,129 @@ function cpuAct(){
   setBanner("相手はドローしたよ。","");
   cpuFinishTurn();
 }
+/*
+ * CPUの交換：まず交換カード自体を1枚表示し、得た・渡したカードも
+ * 1枚ずつ続けて表示してから、補充とターン交代を行う。
+ * LPや手札の移動は、そのカードが表示されるタイミング（盗む・贈るは
+ * 対象カードを見せたあとの確定時）に合わせて適用する。
+ */
 function cpuUseExchange(exchanges){
   var cpu=G.cpu, you=G.player;
+  /* 交換カード自体を表示するstep（entries の先頭に入る） */
+  function exchangeStep(card, entries){
+    return function(){
+      removeFromHand(cpu,card);
+      var entry = fieldEntry(card,{side:cpu});
+      entry.fresh = true;
+      entries.push(entry);
+      G.fieldCpu = entries.slice();
+      render();
+    };
+  }
+  /* 表示が全部終わったあとの共通処理：補充→ログ・バナー→ターン交代 */
+  function finish(logHtml, bannerText, bannerCls){
+    return function(){
+      drawCards(cpu,1); /* 交換カードを使った分を補充 */
+      log(logHtml,"cpu");
+      setBanner(bannerText,bannerCls||"");
+      cpuFinishTurn();
+    };
+  }
   for(var i=0;i<exchanges.length;i++){
     var card=exchanges[i], kind=card.effect.kind;
     if(kind==="grant" && cpu.lp>=8){
-      removeFromHand(cpu,card); discard(card);
       var spend=Math.min(10,cpu.lp);
-      var got=grantCards(cpu,spend);
-      G.fieldCpu=[fieldEntry(card,{side:cpu})].concat(got.cards.map(function(c){return fieldEntry(c,{side:cpu});}));
-      drawCards(cpu,1);
-      log("<b>相手</b>は「授与の札」でLP"+got.spent+"をカード"+got.cards.length+"枚に交換したよ。","cpu");
-      setBanner("相手は授与でカードを"+got.cards.length+"枚手に入れたよ。","");
-      cpuFinishTurn(); return true;
+      /* 交換カードを手札から出したあとの枚数で抽選し、表示しながら手札へ入れる */
+      var got=planGrant(spend, cpu.hand.length-1);
+      var grantEntries=[];
+      var grantSteps=[exchangeStep(card,grantEntries)].concat(got.cards.map(function(c){
+        return function(){
+          cpu.hand.push(c); sortHand(cpu);
+          cpu.lp -= c.lp; /* もらったカードのLP分ずつ減っていく */
+          var entry = fieldEntry(c,{side:cpu});
+          entry.fresh = true;
+          grantEntries.push(entry);
+          G.fieldCpu = grantEntries.slice();
+          render();
+        };
+      }));
+      revealSteps(grantSteps, finish(
+        "<b>相手</b>は「授与の札」でLP"+got.spent+"をカード"+got.cards.length+"枚に交換したよ。",
+        "相手は授与でカードを"+got.cards.length+"枚手に入れたよ。"));
+      return true;
     }
     if(kind==="convert" && cpu.hp<=16 && cpu.lp>=5){
-      removeFromHand(cpu,card); discard(card);
-      var amt=Math.min(8,cpu.lp); cpu.lp-=amt; cpu.hp+=amt; clampStats(cpu);
-      G.fieldCpu=[fieldEntry(card,{side:cpu})];
-      drawCards(cpu,1);
-      log("<b>相手</b>は「変換の札」でLP"+amt+"をHPに変換したよ。","cpu");
-      setBanner("相手はLPをHPに変換したよ。","");
-      cpuFinishTurn(); return true;
+      var amt=Math.min(8,cpu.lp);
+      var convertEntries=[];
+      revealSteps([exchangeStep(card,convertEntries)], function(){
+        cpu.lp-=amt; cpu.hp+=amt; clampStats(cpu);
+        finish("<b>相手</b>は「変換の札」でLP"+amt+"をHPに変換したよ。",
+               "相手はLPをHPに変換したよ。")();
+      });
+      return true;
     }
     if(kind==="steal" && you.hand.length){
       var target=you.hand.slice().sort(function(a,b){return b.lp-a.lp;})[0];
       if(target && cpu.lp>=target.lp && cpu.hand.length<20){
-        removeFromHand(cpu,card); discard(card);
-        cpu.lp-=target.lp; you.lp+=target.lp; clampStats(you);
-        removeFromHand(you,target); cpu.hand.push(target); sortHand(cpu);
-        G.fieldCpu=[fieldEntry(card,{side:cpu}),fieldEntry(target,{side:cpu})];
-        drawCards(cpu,1);
-        log("<b>相手</b>は「盗むの札」であなたの「"+esc(target.name)+"」を奪ったよ（LP"+target.lp+"もらった）。","cpu");
-        setBanner("相手に「"+target.name+"」を盗まれたよ！","danger");
-        cpuFinishTurn(); return true;
+        var stealEntries=[];
+        revealSteps([exchangeStep(card,stealEntries), function(){
+          /* 盗む対象のカードを相手フィールドに表示（この時点ではまだ自分の手札にある） */
+          var entry = fieldEntry(target,{side:cpu});
+          entry.fresh = true;
+          stealEntries.push(entry);
+          G.fieldCpu = stealEntries.slice();
+          render();
+        }], function(){
+          cpu.lp-=target.lp; you.lp+=target.lp; clampStats(you);
+          removeFromHand(you,target); cpu.hand.push(target); sortHand(cpu);
+          finish("<b>相手</b>は「盗むの札」であなたの「"+esc(target.name)+"」を奪ったよ（LP"+target.lp+"もらった）。",
+                 "相手に「"+target.name+"」を盗まれたよ！","danger")();
+        });
+        return true;
       }
     }
     if(kind==="gift" && you.lp>=4 && cpu.hand.length>3){
       var give=cpu.hand.filter(function(c){return c!==card;}).sort(function(a,b){return a.lp-b.lp;})[0];
       if(give){
-        removeFromHand(cpu,card); discard(card);
-        var pay=Math.min(give.lp,you.lp); you.lp-=pay; cpu.lp+=pay; clampStats(cpu);
-        removeFromHand(cpu,give);
-        if(you.hand.length<20){ you.hand.push(give); sortHand(you); } else discard(give);
-        G.fieldCpu=[fieldEntry(card,{side:cpu})]; G.fieldYou=[fieldEntry(give,{side:you})];
-        drawCards(cpu,1);
-        log("<b>相手</b>は「贈るの札」で「"+esc(give.name)+"」をあなたに贈り、LP"+pay+"を持っていったよ。","cpu");
-        setBanner("相手から「"+give.name+"」を贈られてLP"+pay+"取られたよ。","danger");
-        cpuFinishTurn(); return true;
+        var pay=Math.min(give.lp,you.lp);
+        var giftEntries=[];
+        revealSteps([exchangeStep(card,giftEntries), function(){
+          /* 贈られるカードを自分のフィールドに表示（この時点ではまだ相手の手札にある） */
+          var entry = fieldEntry(give,{side:you});
+          entry.fresh = true;
+          G.fieldYou = [entry];
+          render();
+        }], function(){
+          you.lp-=pay; cpu.lp+=pay; clampStats(cpu);
+          removeFromHand(cpu,give);
+          if(you.hand.length<20){ you.hand.push(give); sortHand(you); } /* 自分の手札が20枚なら贈ったカードは消える */
+          finish("<b>相手</b>は「贈るの札」で「"+esc(give.name)+"」をあなたに贈り、LP"+pay+"を持っていったよ。",
+                 "相手から「"+give.name+"」を贈られてLP"+pay+"取られたよ。","danger")();
+        });
+        return true;
       }
     }
     if(kind==="offer" && cpu.hand.length>=6){
       var weak=cpu.hand.filter(function(c){return c!==card;}).sort(function(a,b){return a.lp-b.lp;}).slice(0,2);
       if(weak.length){
-        removeFromHand(cpu,card); discard(card);
         var gain=0;
-        weak.forEach(function(c){ removeFromHand(cpu,c); discard(c); gain+=c.lp; });
-        cpu.lp+=gain; clampStats(cpu);
-        G.fieldCpu=[fieldEntry(card,{side:cpu})].concat(weak.map(function(c){return fieldEntry(c,{side:cpu});}));
-        drawCards(cpu,1);
-        log("<b>相手</b>は「奉納の札」でカード"+weak.length+"枚を奉納し、LP"+gain+"を得たよ。","cpu");
-        setBanner("相手は奉納でLP"+gain+"を得たよ。","");
-        cpuFinishTurn(); return true;
+        weak.forEach(function(c){ gain+=c.lp; });
+        var offerEntries=[];
+        var offerSteps=[exchangeStep(card,offerEntries)].concat(weak.map(function(c){
+          return function(){
+            removeFromHand(cpu,c);
+            cpu.lp += c.lp; clampStats(cpu); /* 奉納したカードのLP分ずつ増えていく */
+            var entry = fieldEntry(c,{side:cpu});
+            entry.fresh = true;
+            offerEntries.push(entry);
+            G.fieldCpu = offerEntries.slice();
+            render();
+          };
+        }));
+        revealSteps(offerSteps, finish(
+          "<b>相手</b>は「奉納の札」でカード"+weak.length+"枚を奉納し、LP"+gain+"を得たよ。",
+          "相手は奉納でLP"+gain+"を得たよ。"));
+        return true;
       }
     }
   }

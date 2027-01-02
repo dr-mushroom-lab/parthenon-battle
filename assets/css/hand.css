@@ -9,6 +9,7 @@
 .hand{
   position:relative;z-index:1;flex:1;min-height:0;
   padding:6px 0 2px;overflow:visible;
+  perspective:900px; /* 裏面から表へのフリップ用 */
 }
 .hand .card{
   position:absolute;top:50%;transform:translateY(-50%);

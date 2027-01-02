@@ -18,7 +18,7 @@
   .modal .lead{font-size:.86rem;margin-bottom:7px;}
   .rules{font-size:.85rem;line-height:1.55;margin-bottom:8px;}
   .rules li{margin-bottom:3px;}
-  .deckinfo{display:none;}
+  .tableinfo{display:none;}
 }
 @media (max-height:560px){
   .ornament{height:44px;}

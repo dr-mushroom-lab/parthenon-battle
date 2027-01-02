@@ -29,7 +29,7 @@ function render(){
   document.getElementById("youStats").innerHTML = statsHTML(G.player);
   document.getElementById("cpuStatuses").innerHTML = statusesHTML(G.cpu);
   document.getElementById("youStatuses").innerHTML = statusesHTML(G.player);
-  var youActive = (G.phase==="player" || G.phase==="defense");
+  var youActive = (G.phase==="player" || G.phase==="defense" || G.phase==="deal");
   document.getElementById("cpuZone").className = "zone cpu-zone"+(G.phase==="cpu" ? " active" : (G.over ? "" : " inactive"));
   document.getElementById("youZone").className = "zone you-zone"+(youActive ? " active" : (G.over ? "" : " inactive"));
 
@@ -57,7 +57,18 @@ function render(){
       else b.classList.add("ineligible");
       if(G.defenseSel[card.id]) b.classList.add("selected");
     } else if(G.selectedId===card.id || G.attackOrder.indexOf(card.id)>=0) b.classList.add("selected");
-    if(G.justDrawn.indexOf(card.id)>=0) b.classList.add("just-drawn");
+    /* めくりアニメーションは補充で裏から表になる1回だけ。手札は再描画のたびに
+       作り直されるので、そのままではターン交代などの再描画で同じカードが
+       もう一度最初からめくれてしまう。めくれた時刻からの経過分を負の
+       animation-delay にして、再描画されても続きから表示する。 */
+    var jd = null;
+    for(var ji=0; ji<G.justDrawn.length; ji++){
+      if(G.justDrawn[ji].id===card.id){ jd = G.justDrawn[ji]; break; }
+    }
+    if(jd){
+      b.classList.add("just-drawn");
+      b.style.animationDelay = (-Math.max(0, Date.now()-jd.at))+"ms";
+    }
     fillCardEl(b, card, topLabel(G.player,card), bottomLabel(card), "", "hand");
     b.addEventListener("click", function(){ onCardClick(card); });
     attachLongPress(b,card);

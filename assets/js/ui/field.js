@@ -78,7 +78,9 @@ function renderField(id,isYou){
   cardsEl.innerHTML = "";
   data.entries.forEach(function(entry,i){
     var d = document.createElement("div");
-    d.className = "card field-card "+entry.card.type+(data.preview?" preview":"");
+    /* fresh は相手が今出した1枚だけに付く出現アニメーション用（描画したら消す） */
+    d.className = "card field-card "+entry.card.type+(data.preview?" preview":"")+(entry.fresh?" reveal-in":"");
+    entry.fresh = false;
     d.dataset.attr = entry.card.attr;
     d.style.setProperty("--attr", ATTR[entry.card.attr].color);
     d.style.zIndex = i+1; /* 最後に使った（クリックした）カードが一番上 */
@@ -135,7 +137,7 @@ function layoutFields(){
 }
 /* 自分のフィールドをクリックして確定できる状態か */
 function fieldConfirmState(){
-  if(G.over || G.phase==="cpu" || G.phase==="resolve" || G.phase==="over") return {ok:false, hint:""};
+  if(G.over || G.phase==="cpu" || G.phase==="resolve" || G.phase==="over" || G.phase==="deal") return {ok:false, hint:""};
   if(G.phase==="defense"){
     return {ok:true, hint:Object.keys(G.defenseSel).length ? "フィールドをクリックで防御" : "フィールドをクリックで受ける"};
   }

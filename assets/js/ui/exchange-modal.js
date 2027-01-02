@@ -9,7 +9,7 @@
 function finishExchange(card, bannerText, extras, foeEntries){
   G.fieldYou = [fieldEntry(card,{side:G.player})].concat(extras||[]);
   if(foeEntries) G.fieldCpu = foeEntries;
-  removeFromHand(G.player,card); discard(card);
+  removeFromHand(G.player,card);
   drawCards(G.player,1); /* 交換カードを使った枚数分を補充 */
   closeModal();
   if(bannerText) setBanner(bannerText,"good");
@@ -24,34 +24,57 @@ function openExchangeModal(card){
   if(kind==="steal") return modalSteal(card);
   if(kind==="gift") return modalGift(card);
 }
+/*
+ * 変換：今のHP・MP・LPを横一列に表示し、MP・LPの上下に+10・+1・-1・-10ボタン。
+ * MP・LPの増減分はHPに減算・加算される（1:1で合計は不変）。
+ * HPが1未満／MP・LPが0未満になる変更と、上限（clampStatsと同じ）を超える変更は
+ * ボタンを無効化する。決定で適用、やめるで破棄（カードは消費しない）。
+ */
 function modalConvert(card){
-  var from="lp", to="hp", amount=5;
-  function maxAmt(){ var v=G.player[from]; return from==="hp"?Math.max(0,v-1):v; }
+  var base={hp:G.player.hp, mp:G.player.mp, lp:G.player.lp};
+  var draft={hp:base.hp, mp:base.mp, lp:base.lp};
+  var CAP={hp:60, mp:40, lp:99};
+  function can(stat,delta){
+    var v=draft[stat]+delta, hp=draft.hp-delta;
+    return v>=0 && v<=CAP[stat] && hp>=1 && hp<=CAP.hp;
+  }
+  function btn(stat,delta){
+    return '<button type="button" class="conv-btn" data-stat="'+stat+'" data-delta="'+delta+'"'+
+      (can(stat,delta)?"":" disabled")+">"+(delta>0?"+":"-")+Math.abs(delta)+"</button>";
+  }
+  function statCell(stat,label){
+    var d=draft[stat]-base[stat];
+    return '<div class="conv-stat"><span class="conv-label">'+label+'</span>'+
+      '<span class="conv-value">'+draft[stat]+"</span>"+
+      '<span class="conv-diff'+(d>0?" up":d<0?" down":"")+'">'+(d?(d>0?"+":"-")+Math.abs(d):"")+"</span></div>";
+  }
   function draw(){
-    amount=Math.max(1,Math.min(amount,Math.max(1,maxAmt())));
-    function seg(id,val,opts){
-      return '<div class="seg" id="'+id+'">'+opts.map(function(o){
-        return '<button type="button" data-v="'+o[0]+'" class="'+(val===o[0]?"chosen":"")+'">'+o[1]+"（"+G.player[o[0]]+"）</button>";
-      }).join("")+"</div>";
-    }
-    openModal('<h2>変換の札</h2><p class="lead">HP・MP・LPを1:1で変換するよ。</p>'+
-      '<p class="sum">何を出す？</p>'+seg("fromSeg",from,[["hp","HP"],["mp","MP"],["lp","LP"]])+
-      '<p class="sum">何に変える？</p>'+seg("toSeg",to,[["hp","HP"],["mp","MP"],["lp","LP"]])+
-      '<div class="stepper"><button type="button" id="minus">−</button><div class="num">'+amount+'</div><button type="button" id="plus">＋</button></div>'+
-      '<p class="sum" id="convMsg"></p>'+
+    var changed = draft.hp!==base.hp || draft.mp!==base.mp || draft.lp!==base.lp;
+    openModal('<h2>変換の札</h2><p class="lead">MP・LPを増やすとHPが減り、減らすとHPが増えるよ。</p>'+
+      '<div class="convert-grid">'+
+        "<span></span>"+btn("mp",10)+btn("lp",10)+
+        "<span></span>"+btn("mp",1)+btn("lp",1)+
+        statCell("hp","HP")+statCell("mp","MP")+statCell("lp","LP")+
+        "<span></span>"+btn("mp",-1)+btn("lp",-1)+
+        "<span></span>"+btn("mp",-10)+btn("lp",-10)+
+      "</div>"+
       '<div class="actions"><button class="btn" id="cancelBtn" type="button">やめる</button>'+
-      '<button class="btn primary" id="okBtn" type="button">変換する</button></div>');
-    document.querySelectorAll("#fromSeg button").forEach(function(b){ b.onclick=function(){ from=b.dataset.v; if(to===from) to=(from==="hp"?"lp":"hp"); draw(); }; });
-    document.querySelectorAll("#toSeg button").forEach(function(b){ b.onclick=function(){ to=b.dataset.v; draw(); }; });
-    document.getElementById("minus").onclick=function(){ amount--; draw(); };
-    document.getElementById("plus").onclick=function(){ amount++; draw(); };
+      '<button class="btn primary" id="okBtn" type="button"'+(changed?"":" disabled")+">決定</button></div>");
+    document.querySelectorAll(".conv-btn").forEach(function(b){ b.onclick=function(){
+      var stat=b.dataset.stat, delta=+b.dataset.delta;
+      if(!can(stat,delta)) return;
+      draft[stat]+=delta; draft.hp-=delta; draw();
+    };});
     document.getElementById("cancelBtn").onclick=closeModal;
     document.getElementById("okBtn").onclick=function(){
-      if(from===to){ document.getElementById("convMsg").textContent="同じもの同士は変換できないよ。"; return; }
-      if(amount>maxAmt()){ document.getElementById("convMsg").textContent="足りないよ。"; return; }
-      G.player[from]-=amount; G.player[to]+=amount; clampStats(G.player);
-      log("<b>あなた</b>は「変換の札」で"+from.toUpperCase()+" "+amount+"を"+to.toUpperCase()+"に変換したよ。","you");
-      finishExchange(card, from.toUpperCase()+" "+amount+"を"+to.toUpperCase()+"に変換したよ。相手のターン。");
+      var parts=[];
+      ["mp","lp"].forEach(function(s){
+        var d=draft[s]-base[s];
+        if(d) parts.push(s.toUpperCase()+(d>0?"+":"-")+Math.abs(d));
+      });
+      G.player.hp=draft.hp; G.player.mp=draft.mp; G.player.lp=draft.lp; clampStats(G.player);
+      log("<b>あなた</b>は「変換の札」で"+parts.join("、")+"に調整したよ（HP "+base.hp+"→"+draft.hp+"）。","you");
+      finishExchange(card, parts.join("、")+"（HP "+draft.hp+"）。相手のターン。");
     };
   }
   draw();
@@ -106,7 +129,7 @@ function modalOffer(card){
       var byId={}; G.player.hand.forEach(function(c){ byId[c.id]=c; });
       var offered=chosenOrder.map(function(id){ return byId[id]; }).filter(Boolean);
       var gain=0;
-      offered.forEach(function(c){ removeFromHand(G.player,c); discard(c); gain+=c.lp; });
+      offered.forEach(function(c){ removeFromHand(G.player,c); gain+=c.lp; });
       G.player.lp+=gain; clampStats(G.player);
       log("<b>あなた</b>は「奉納の札」でカード"+offered.length+"枚を奉納し、LP"+gain+"を得たよ。","you");
       finishExchange(card,"奉納でLP"+gain+"を得たよ。相手のターン。",offered.map(function(c){return fieldEntry(c,{side:G.player});}));
@@ -114,28 +137,44 @@ function modalOffer(card){
   }
   draw();
 }
+/*
+ * 盗む：相手の手札からランダムで1枚を提案し、相手フィールドに表示する。
+ * 候補は自分のLPで払えるカード（カードのLP≦自分のLP）で、手札に空きがある場合のみ。
+ * 「盗む」でそのLP分を相手に払って自分の手札へ、「盗まない」でキャンセル
+ * （盗むの札は消費せず、相手フィールドの表示も元に戻す）。
+ * 払えるカードがなければ、その旨を表示してカードは消費しない。
+ */
 function modalSteal(card){
-  var chosenId=null;
-  function draw(){
-    openModal('<h2>盗むの札</h2><p class="lead">相手の手札を1枚選んで、そのLP分を相手に払って奪うよ。（今のLP：'+G.player.lp+'）</p>'+
-      '<div class="picklist">'+G.cpu.hand.map(function(c){
-        return pickRow(c,"LP "+c.lp+" 払う",chosenId===c.id,G.player.lp<c.lp||G.player.hand.length>=20);
-      }).join("")+"</div>"+
-      '<div class="actions"><button class="btn" id="cancelBtn" type="button">やめる</button>'+
-      '<button class="btn primary" id="okBtn" type="button" '+(chosenId?"":"disabled")+'>盗む</button></div>');
-    document.querySelectorAll(".pick").forEach(function(b){ b.onclick=function(){ chosenId=+b.dataset.id; draw(); }; });
+  var handFull = G.player.hand.length>=20;
+  var candidates = handFull ? [] :
+    G.cpu.hand.filter(function(c){ return c.lp<=G.player.lp; });
+  if(!candidates.length){
+    openModal('<h2>盗むの札</h2><p class="lead">'+
+      (handFull ? "手札が20枚で、盗めるカードがないよ。"
+                : "今のLP（"+G.player.lp+"）で払えるカードが相手の手札になくて、盗めるカードがないよ。")+
+      '</p><div class="actions"><button class="btn primary" id="cancelBtn" type="button">やめる</button></div>');
     document.getElementById("cancelBtn").onclick=closeModal;
-    document.getElementById("okBtn").onclick=function(){
-      var target=null;
-      G.cpu.hand.forEach(function(c){ if(c.id===chosenId) target=c; });
-      if(!target || G.player.hand.length>=20) return;
-      G.player.lp-=target.lp; G.cpu.lp+=target.lp; clampStats(G.cpu);
-      removeFromHand(G.cpu,target); G.player.hand.push(target); sortHand(G.player);
-      log("<b>あなた</b>は「盗むの札」で相手の「"+esc(target.name)+"」を奪ったよ（LP"+target.lp+"払った）。","you");
-      finishExchange(card,"「"+target.name+"」を盗んだよ！ 相手のターン。",[fieldEntry(target,{side:G.player})]);
-    };
+    return;
   }
-  draw();
+  var target=candidates[Math.floor(Math.random()*candidates.length)];
+  var prevField=G.fieldCpu, prevTotal=G.fieldTotals.cpu;
+  G.fieldCpu=[fieldEntry(target,{side:G.cpu})];
+  G.fieldTotals.cpu=null;
+  render();
+  openModal('<div class="actions"><button class="btn" id="noBtn" type="button">盗まない</button>'+
+    '<button class="btn primary" id="yesBtn" type="button">盗む</button></div>');
+  document.getElementById("overlay").classList.add("field-choice");
+  document.getElementById("modal").classList.add("compact");
+  document.getElementById("noBtn").onclick=function(){
+    G.fieldCpu=prevField; G.fieldTotals.cpu=prevTotal;
+    closeModal(); render();
+  };
+  document.getElementById("yesBtn").onclick=function(){
+    G.player.lp-=target.lp; G.cpu.lp+=target.lp; clampStats(G.cpu);
+    removeFromHand(G.cpu,target); G.player.hand.push(target); sortHand(G.player);
+    log("<b>あなた</b>は「盗むの札」で相手の「"+esc(target.name)+"」を奪ったよ（LP"+target.lp+"払った）。","you");
+    finishExchange(card,"「"+target.name+"」を盗んだよ！ 相手のターン。",[fieldEntry(target,{side:G.player})],[]);
+  };
 }
 function modalGift(card){
   var chosenId=null;
@@ -156,7 +195,7 @@ function modalGift(card){
       var pay=Math.min(target.lp,G.cpu.lp);
       G.cpu.lp-=pay; G.player.lp+=pay; clampStats(G.player);
       removeFromHand(G.player,target);
-      if(G.cpu.hand.length<20){ G.cpu.hand.push(target); sortHand(G.cpu); } else discard(target);
+      if(G.cpu.hand.length<20){ G.cpu.hand.push(target); sortHand(G.cpu); } /* 相手の手札が20枚なら贈ったカードは消える */
       log("<b>あなた</b>は「贈るの札」で「"+esc(target.name)+"」を相手に贈り、LP"+pay+"をもらったよ。","you");
       finishExchange(card,"「"+target.name+"」を贈ってLP"+pay+"をもらったよ。相手のターン。",null,[fieldEntry(target,{side:G.player})]);
     };
